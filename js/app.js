@@ -1,7 +1,7 @@
 // js/app.js
 import { SCHEMAS } from './schemas.js';
-import { list, getById, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze } from './store.js';
-import { loadCatalog, search, findByCodice } from './eer.js';
+import { list, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze } from './store.js';
+import { loadCatalog, search } from './eer.js';
 
 const ENTITIES = ['rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari', 'azienda'];
 const ICONS = { rifiuti: '🗑', veicoli: '🚚', personale: '👤', clienti: '🏢', destinatari: '🏭', azienda: '🏛', scadenzario: '⏰' };
@@ -80,7 +80,7 @@ function renderForm(entity, record) {
   const schema = SCHEMAS[entity];
   const form = document.createElement('form');
   for (const f of schema.fields) form.append(fieldNode(f, record[f.key], entity));
-  const save_ = btn('Salva', null); save_.type = 'submit'; save_.className = 'btn btn-primary';
+  const save_ = btn('Salva', null, false); save_.type = 'submit'; save_.className = 'btn btn-primary';
   const actions = document.createElement('div'); actions.className = 'form-actions';
   actions.append(save_, btn('Annulla', () => selectEntity(entity)));
   form.append(actions);
@@ -202,7 +202,7 @@ function renderScadenzario() {
     r.stato === 'in_scadenza');
   const head = document.createElement('div'); head.className = 'section-head'; head.textContent = 'Scadenzario';
   const bar = document.createElement('div'); bar.className = 'form-actions';
-  for (const [key, txt] of [['tutti', 'Tutti'], ['scaduti', 'Scaduti'], ['scadenza', 'In scadenza']]) {
+  for (const [key, txt] of [['tutti', 'Tutti'], ['scaduti', 'Scaduti'], ['in_scadenza', 'In scadenza']]) {
     const b = btn(txt, () => { scadFilter = key; renderScadenzario(); });
     if (scadFilter === key) b.className = 'btn btn-primary';
     bar.append(b);
