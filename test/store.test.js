@@ -22,3 +22,35 @@ test('KEYS maps every entity to a tr_-prefixed key', () => {
 });
 
 export { memoryBackend };
+
+import { list, getById, save, remove, getAzienda, saveAzienda } from '../js/store.js';
+
+test('save assigns an id and list returns the record', () => {
+  setBackend(memoryBackend());
+  const rec = save('clienti', { denominazione: 'Acme Srl' });
+  assert.ok(rec.id);
+  assert.equal(list('clienti').length, 1);
+  assert.equal(getById('clienti', rec.id).denominazione, 'Acme Srl');
+});
+
+test('save with existing id replaces in place', () => {
+  setBackend(memoryBackend());
+  const rec = save('clienti', { denominazione: 'Acme' });
+  save('clienti', { ...rec, denominazione: 'Acme 2' });
+  assert.equal(list('clienti').length, 1);
+  assert.equal(getById('clienti', rec.id).denominazione, 'Acme 2');
+});
+
+test('remove deletes by id', () => {
+  setBackend(memoryBackend());
+  const rec = save('veicoli', { targa: 'AB123CD' });
+  remove('veicoli', rec.id);
+  assert.equal(list('veicoli').length, 0);
+});
+
+test('azienda is a single object, not a list', () => {
+  setBackend(memoryBackend());
+  assert.deepEqual(getAzienda(), {});
+  saveAzienda({ denominazione: 'Mia Srl', piva: '01234567890' });
+  assert.equal(getAzienda().piva, '01234567890');
+});
