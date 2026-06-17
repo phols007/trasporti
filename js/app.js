@@ -50,12 +50,11 @@ function buildSidebar() {
 function setBreadcrumb(section) { breadcrumb.innerHTML = `Anagrafiche / <b>${section}</b>`; }
 
 function selectEntity(e) {
-  hidePopover();
   current = e; buildSidebar(); setBreadcrumb(SCHEMAS[e].label);
   e === 'azienda' ? renderAzienda() : renderList(e);
 }
-function selectScadenzario() { hidePopover(); current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
-function selectOrdini() { hidePopover(); current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
+function selectScadenzario() { current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
+function selectOrdini() { current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
 
 function renderList(entity) {
   const schema = SCHEMAS[entity];
@@ -72,8 +71,6 @@ function renderList(entity) {
     if (entity === 'clienti') {
       tr.classList.add('linkrow');
       tr.addEventListener('click', (ev) => { if (ev.target.tagName !== 'BUTTON') renderDetail('clienti', r); });
-      tr.addEventListener('mouseenter', () => showPopover(tr, r));
-      tr.addEventListener('mouseleave', hidePopover);
     }
     tbody.append(tr);
   }
@@ -264,21 +261,6 @@ function renderDetail(entity, record) {
   view.append(titleRow, panel, actions);
 }
 
-let popoverEl = null;
-function showPopover(anchor, r) {
-  hidePopover();
-  popoverEl = document.createElement('div');
-  popoverEl.className = 'popover';
-  popoverEl.innerHTML = `<strong>${r.denominazione || ''}</strong>`
-    + `<div>P.IVA/C.F.: ${r.pivaCf || '—'}</div>`
-    + `<div>${r.indirizzo || '—'}</div>`
-    + `<div>${r.contatti || '—'}</div>`;
-  document.body.append(popoverEl);
-  const rect = anchor.getBoundingClientRect();
-  popoverEl.style.top = `${window.scrollY + rect.bottom + 4}px`;
-  popoverEl.style.left = `${window.scrollX + rect.left + 24}px`;
-}
-function hidePopover() { if (popoverEl) { popoverEl.remove(); popoverEl = null; } }
 
 async function seedIfEmpty() {
   const vuoto = ['ordini', 'rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari'].every((e) => list(e).length === 0)
