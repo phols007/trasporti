@@ -1,6 +1,6 @@
 // js/ordini-ui.js
 import { list, getById, save, remove, getAzienda, getSettings } from './store.js';
-import { STATI, summary, isADR, nextNumero, nextStato, prevStato } from './ordini.js';
+import { STATI, summary, nextNumero, nextStato, prevStato } from './ordini.js';
 import { getWarnings } from './idoneita.js';
 import { search } from './eer.js';
 
