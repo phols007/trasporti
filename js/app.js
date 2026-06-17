@@ -153,3 +153,40 @@ function renderAzienda() {
   clone.addEventListener('submit', (ev) => { ev.preventDefault(); saveAzienda(readForm(schema, clone)); selectEntity('azienda'); });
   clone.querySelectorAll('button').forEach((b) => { if (b.textContent === 'Annulla') b.addEventListener('click', () => selectEntity('azienda')); });
 }
+
+// append to js/app.js
+function eerField(f, value, label) {
+  const input = document.createElement('input');
+  input.type = 'text'; input.name = f.key; input.dataset.type = 'eer'; input.value = value ?? '';
+  input.autocomplete = 'off';
+  const results = document.createElement('div'); results.className = 'eer-results'; results.hidden = true;
+  input.addEventListener('input', () => {
+    const matches = search(input.value);
+    results.innerHTML = '';
+    results.hidden = matches.length === 0;
+    for (const m of matches) {
+      const opt = document.createElement('div');
+      opt.textContent = `${m.codice} — ${m.descrizione}${m.pericoloso ? ' *' : ''}`;
+      opt.addEventListener('click', () => { applyEer(input, m); results.hidden = true; });
+      results.append(opt);
+    }
+  });
+  label.append(input, results);
+  return label;
+}
+
+function applyEer(input, m) {
+  input.value = m.codice;
+  const form = input.closest('form');
+  const desc = form.querySelector('[name="descrizione"]');
+  const peric = form.querySelector('[name="pericoloso"]');
+  if (desc) desc.value = m.descrizione;
+  if (peric) peric.checked = m.pericoloso;
+}
+
+async function bootstrap() {
+  try { await loadCatalog(); } catch (e) { console.warn('catalogo EER non caricato', e); }
+  selectEntity('rifiuti'); // builds sidebar, breadcrumb, and first view
+}
+
+bootstrap();
