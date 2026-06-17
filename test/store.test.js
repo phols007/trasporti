@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setBackend, KEYS } from '../js/store.js';
+import { setBackend, KEYS, getSettings, saveSettings } from '../js/store.js';
 
 function memoryBackend() {
   const store = {};
@@ -106,4 +106,18 @@ test('getScadenze marks far dates ok', () => {
   const rows = getScadenze(new Date('2026-06-17'));
   assert.equal(rows[0].stato, 'ok');
   assert.equal(rows[0].documento, 'Iscrizione Albo');
+});
+
+test('ordini uses generic list/save via its key', () => {
+  setBackend(memoryBackend());
+  const o = save('ordini', { numero: 'OL-0001' });
+  assert.ok(o.id);
+  assert.equal(list('ordini')[0].numero, 'OL-0001');
+});
+
+test('settings is a single object', () => {
+  setBackend(memoryBackend());
+  assert.deepEqual(getSettings(), {});
+  saveSettings({ operatore: 'Mario' });
+  assert.equal(getSettings().operatore, 'Mario');
 });

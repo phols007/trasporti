@@ -5,6 +5,8 @@ export const KEYS = {
   clienti: 'tr_clienti',
   destinatari: 'tr_destinatari',
   azienda: 'tr_azienda',
+  ordini: 'tr_ordini',
+  settings: 'tr_settings',
 };
 
 let backend = (typeof localStorage !== 'undefined') ? localStorage : null;
@@ -57,6 +59,15 @@ export function getAzienda() {
 
 export function saveAzienda(obj) {
   write(KEYS.azienda, obj);
+  return obj;
+}
+
+export function getSettings() {
+  return read(KEYS.settings) || {};
+}
+
+export function saveSettings(obj) {
+  write(KEYS.settings, obj);
   return obj;
 }
 
