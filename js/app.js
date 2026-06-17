@@ -50,11 +50,12 @@ function buildSidebar() {
 function setBreadcrumb(section) { breadcrumb.innerHTML = `Anagrafiche / <b>${section}</b>`; }
 
 function selectEntity(e) {
+  hidePopover();
   current = e; buildSidebar(); setBreadcrumb(SCHEMAS[e].label);
   e === 'azienda' ? renderAzienda() : renderList(e);
 }
-function selectScadenzario() { current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
-function selectOrdini() { current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
+function selectScadenzario() { hidePopover(); current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
+function selectOrdini() { hidePopover(); current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
 
 function renderList(entity) {
   const schema = SCHEMAS[entity];
