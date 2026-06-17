@@ -72,3 +72,41 @@ export function importAll(data) {
     if (key in data) write(key, data[key]);
   }
 }
+
+function daysUntil(dateStr, today) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((d - t) / 86400000);
+}
+
+function statoOf(giorni) {
+  if (giorni < 0) return 'scaduto';
+  if (giorni <= 30) return 'in_scadenza';
+  return 'ok';
+}
+
+export function getScadenze(today = new Date()) {
+  const rows = [];
+  const push = (tipo, entita, documento, scadenza) => {
+    if (!scadenza) return;
+    const giorni = daysUntil(scadenza, today);
+    rows.push({ tipo, entita, documento, scadenza, giorni, stato: statoOf(giorni) });
+  };
+
+  for (const v of list('veicoli')) {
+    const s = v.scadenze || {};
+    push('Veicolo', v.targa, 'Revisione', s.revisione);
+    push('Veicolo', v.targa, 'Assicurazione', s.assicurazione);
+    push('Veicolo', v.targa, 'Bollo', s.bollo);
+    push('Veicolo', v.targa, 'ADR', s.adr);
+  }
+  for (const p of list('personale')) {
+    if (p.patentinoADR) push('Personale', p.nominativo, 'Patentino ADR', p.patentinoADR.scadenza);
+    if (p.abilitazioneRT) push('Personale', p.nominativo, 'Abilitazione RT', p.abilitazioneRT.validita);
+  }
+  const az = getAzienda();
+  if (az.albo) push('Azienda', az.denominazione || '', 'Iscrizione Albo', az.albo.scadenza);
+  if (az.consulenteADR) push('Azienda', az.denominazione || '', 'Consulente ADR', az.consulenteADR.validita);
+
+  return rows.sort((a, b) => (a.scadenza < b.scadenza ? -1 : 1));
+}

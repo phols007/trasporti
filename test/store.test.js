@@ -73,3 +73,37 @@ test('importAll round-trips an exported dump', () => {
   importAll(dump);
   assert.equal(list('clienti')[0].denominazione, 'A');
 });
+
+import { getScadenze } from '../js/store.js';
+
+test('getScadenze classifies and sorts expiries', () => {
+  setBackend(memoryBackend());
+  save('veicoli', { targa: 'AB123CD', scadenze: { revisione: '2026-07-01', assicurazione: '2026-01-01' } });
+  save('personale', { nominativo: 'Mario Rossi', patentinoADR: { scadenza: '2026-06-20' } });
+  const today = new Date('2026-06-17T12:00:00');
+  const rows = getScadenze(today);
+  // assicurazione 2026-01-01 is earliest → first, and expired
+  assert.equal(rows[0].documento, 'Assicurazione');
+  assert.equal(rows[0].stato, 'scaduto');
+  // patentino 2026-06-20 is 3 days away → in_scadenza
+  const pat = rows.find((r) => r.documento === 'Patentino ADR');
+  assert.equal(pat.stato, 'in_scadenza');
+  assert.equal(pat.giorni, 3);
+  // revisione 2026-07-01 is 14 days away → in_scadenza
+  const rev = rows.find((r) => r.documento === 'Revisione');
+  assert.equal(rev.stato, 'in_scadenza');
+});
+
+test('getScadenze skips entities without dates', () => {
+  setBackend(memoryBackend());
+  save('veicoli', { targa: 'ZZ000ZZ', scadenze: {} });
+  assert.equal(getScadenze(new Date('2026-06-17')).length, 0);
+});
+
+test('getScadenze marks far dates ok', () => {
+  setBackend(memoryBackend());
+  saveAzienda({ denominazione: 'Mia Srl', albo: { scadenza: '2027-01-01' } });
+  const rows = getScadenze(new Date('2026-06-17'));
+  assert.equal(rows[0].stato, 'ok');
+  assert.equal(rows[0].documento, 'Iscrizione Albo');
+});
