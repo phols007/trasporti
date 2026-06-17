@@ -38,6 +38,12 @@ main#view { padding: 1.5rem; }
 .btn:hover { background: var(--hover); }
 .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn-primary:hover { background: var(--accent-ink); }
+.btn-add { margin-left: auto; width: 2rem; height: 2rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; line-height: 1; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 0 0 0.75rem; }
+.segmented .seg-btn { border: 0; border-radius: 0; background: var(--bg); padding: 0.45rem 0.9rem; font: inherit; cursor: pointer; color: inherit; }
+.segmented .seg-btn + .seg-btn { border-left: 1px solid var(--line); }
+.segmented .seg-btn:hover { background: var(--hover); }
+.segmented .seg-btn.is-active { background: var(--accent); color: #fff; }
 
 /* panels + table */
 .panel { background: var(--panel); border-radius: var(--radius); padding: 1rem 1.25rem; }
@@ -92,3 +98,8 @@ form input[type="text"], form input[type="date"], form input[type="datetime-loca
 .pill-Concluso { background: var(--accent-bg); color: var(--accent-ink); }
 .linkrow { cursor: pointer; }
 .linkrow:hover td { background: var(--hover); }
+.multiselect { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 0.7rem; }
+.ms-opt { display: flex; align-items: center; gap: 0.3rem; margin: 0; font-size: 0.9rem; }
+.ms-opt input { width: auto; }
+.form-errors { background: var(--rosso-bg); color: var(--rosso); border-radius: 10px; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-size: 0.9rem; }
+input:disabled { background: var(--panel); color: var(--muted); }

@@ -4,6 +4,7 @@ import { list, save, remove, getAzienda, saveAzienda, exportAll, importAll, getS
 import { loadCatalog, search } from './eer.js';
 import { svg } from './icons.js';
 import * as ordiniUI from './ordini-ui.js';
+import { validate } from './validate.js';
 
 const ENTITIES = ['rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari', 'azienda'];
 const ICON_NAME = { rifiuti: 'rifiuti', veicoli: 'veicoli', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
@@ -69,11 +70,13 @@ function renderList(entity) {
     tr.append(td); tbody.append(tr);
   }
   table.append(tbody);
-  const nuovo = btn('+ Nuovo', () => renderForm(entity, {})); nuovo.className = 'btn btn-primary';
   const head = document.createElement('div'); head.className = 'section-head'; head.textContent = schema.label;
+  const nuovo = btn('+', () => renderForm(entity, {})); nuovo.className = 'btn btn-primary btn-add';
+  nuovo.title = `Nuovo ${schema.label}`; nuovo.setAttribute('aria-label', `Nuovo ${schema.label}`);
+  head.append(nuovo);
   const panel = document.createElement('div'); panel.className = 'panel'; panel.append(table);
   view.innerHTML = '';
-  view.append(head, nuovo, panel);
+  view.append(head, panel);
 }
 
 function labelOf(schema, key) {
@@ -94,6 +97,16 @@ function renderForm(entity, record) {
     ev.preventDefault();
     const data = readForm(schema, form);
     data.id = record.id;
+    const errors = validate(schema, data);
+    const old = form.querySelector('.form-errors');
+    if (old) old.remove();
+    if (errors.length) {
+      const box = document.createElement('div'); box.className = 'form-errors';
+      box.innerHTML = errors.map((e) => `<div>• ${e.msg}</div>`).join('');
+      form.prepend(box);
+      box.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     save(entity, data);
     selectEntity(entity);
   });
@@ -119,10 +132,23 @@ function fieldNode(f, value, entity) {
     input = document.createElement('input'); input.type = 'checkbox'; input.checked = !!value;
   } else if (f.type === 'eer') {
     return eerField(f, value, label);
+  } else if (f.type === 'multiselect') {
+    const arr = Array.isArray(value) ? value : (value ? [value] : []);
+    const box = document.createElement('div');
+    box.className = 'multiselect'; box.dataset.name = f.key;
+    for (const o of f.options) {
+      const opt = document.createElement('label'); opt.className = 'ms-opt';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = o; cb.checked = arr.includes(o);
+      opt.append(cb, document.createTextNode(' ' + o));
+      box.append(opt);
+    }
+    label.append(box);
+    return label;
   } else {
     input = document.createElement('input'); input.type = f.type === 'date' ? 'date' : 'text'; input.value = value ?? '';
   }
   input.name = f.key; input.dataset.type = f.type;
+  if (f.readonly) input.disabled = true;
   label.append(input);
   return label;
 }
@@ -142,6 +168,10 @@ function readForm(schema, root) {
 }
 
 function readControl(scope, f) {
+  if (f.type === 'multiselect') {
+    const box = scope.querySelector(`[data-name="${f.key}"]`);
+    return box ? [...box.querySelectorAll('input:checked')].map((c) => c.value) : [];
+  }
   const el = scope.querySelector(`[name="${f.key}"]`);
   if (!el) return undefined;
   if (f.type === 'checkbox') return el.checked;
@@ -229,10 +259,11 @@ function renderScadenzario() {
     scadFilter === 'scaduti' ? r.stato === 'scaduto' :
     r.stato === 'in_scadenza');
   const head = document.createElement('div'); head.className = 'section-head'; head.textContent = 'Scadenzario';
-  const bar = document.createElement('div'); bar.className = 'form-actions';
+  const bar = document.createElement('div'); bar.className = 'segmented'; bar.setAttribute('role', 'tablist');
   for (const [key, txt] of [['tutti', 'Tutti'], ['scaduti', 'Scaduti'], ['in_scadenza', 'In scadenza']]) {
     const b = btn(txt, () => { scadFilter = key; renderScadenzario(); });
-    if (scadFilter === key) b.className = 'btn btn-primary';
+    b.className = 'seg-btn' + (scadFilter === key ? ' is-active' : '');
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(scadFilter === key));
     bar.append(b);
   }
   const table = document.createElement('table');
