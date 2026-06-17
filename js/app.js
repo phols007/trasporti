@@ -190,3 +190,57 @@ async function bootstrap() {
 }
 
 bootstrap();
+
+// append to js/app.js
+let scadFilter = 'tutti';
+
+function renderScadenzario() {
+  const all = getScadenze();
+  const rows = all.filter((r) =>
+    scadFilter === 'tutti' ? true :
+    scadFilter === 'scaduti' ? r.stato === 'scaduto' :
+    r.stato === 'in_scadenza');
+  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = 'Scadenzario';
+  const bar = document.createElement('div'); bar.className = 'form-actions';
+  for (const [key, txt] of [['tutti', 'Tutti'], ['scaduti', 'Scaduti'], ['scadenza', 'In scadenza']]) {
+    const b = btn(txt, () => { scadFilter = key; renderScadenzario(); });
+    if (scadFilter === key) b.className = 'btn btn-primary';
+    bar.append(b);
+  }
+  const table = document.createElement('table');
+  table.innerHTML = '<thead><tr><th>Tipo</th><th>Entità</th><th>Documento</th><th>Scadenza</th><th>Giorni</th><th>Stato</th></tr></thead>';
+  const tbody = document.createElement('tbody');
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const label = r.stato === 'in_scadenza' ? 'in scadenza' : r.stato;
+    tr.innerHTML = `<td>${r.tipo}</td><td>${r.entita || ''}</td><td>${r.documento}</td><td>${r.scadenza}</td><td>${r.giorni}</td><td><span class="pill pill-${r.stato}">${label}</span></td>`;
+    tbody.append(tr);
+  }
+  table.append(tbody);
+  const panel = document.createElement('div'); panel.className = 'panel'; panel.append(table);
+  view.innerHTML = '';
+  view.append(head, bar, panel);
+}
+
+// append to js/app.js
+document.getElementById('btn-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(exportAll(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('file-import').addEventListener('change', (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  if (!confirm('Importare sovrascrive i dati attuali. Continuare?')) { ev.target.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { importAll(JSON.parse(reader.result)); selectEntity('rifiuti'); }
+    catch { alert('File non valido'); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+});
