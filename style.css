@@ -65,3 +65,30 @@ form input[type="text"], form input[type="date"], form select { width: 100%; pad
 .eer-results { border: 1px solid var(--line); border-radius: 10px; max-height: 12rem; overflow: auto; margin-top: 0.25rem; }
 .eer-results div { padding: 0.4rem 0.6rem; cursor: pointer; }
 .eer-results div:hover { background: var(--hover); }
+
+/* order detail */
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.summary .k { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.summary .v { font-size: 1.05rem; margin-top: 0.2rem; }
+.title-row { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.4rem; }
+.title-row h2 { margin: 0; font-size: 1.4rem; }
+.ord-meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.25rem; }
+.stack { display: flex; flex-direction: column; gap: 1.25rem; }
+.warn { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.35rem 0; }
+.dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: none; margin-top: 0.45rem; }
+.dot.critico { background: var(--rosso); } .dot.attenzione { background: var(--giallo); }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { position: relative; padding: 0 0 1.1rem 1.6rem; border-left: 1px solid var(--line); }
+.timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent-bg); border: 2px solid var(--accent); }
+.timeline li.pending::before { background: var(--bg); border-color: var(--line); }
+.timeline .st { font-weight: 600; }
+.timeline .pending .st { color: var(--muted); font-weight: 500; }
+.timeline .meta { color: var(--muted); font-size: 0.85rem; }
+.ord-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+.pill-Bozza { background: var(--panel); color: var(--muted); }
+.pill-Confermato { background: var(--accent-bg); color: var(--accent-ink); }
+.pill-In.trasporto, .pill-trasporto { background: var(--giallo-bg); color: var(--giallo); }
+.pill-Concluso { background: var(--accent-bg); color: var(--accent-ink); }
+.linkrow { cursor: pointer; }
+.linkrow:hover td { background: var(--hover); }

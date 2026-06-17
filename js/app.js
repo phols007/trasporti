@@ -3,6 +3,7 @@ import { SCHEMAS } from './schemas.js';
 import { list, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze } from './store.js';
 import { loadCatalog, search } from './eer.js';
 import { svg } from './icons.js';
+import * as ordiniUI from './ordini-ui.js';
 
 const ENTITIES = ['rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari', 'azienda'];
 const ICON_NAME = { rifiuti: 'rifiuti', veicoli: 'veicoli', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
@@ -52,6 +53,7 @@ function selectEntity(e) {
   e === 'azienda' ? renderAzienda() : renderList(e);
 }
 function selectScadenzario() { current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
+function selectOrdini() { current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
 
 function renderList(entity) {
   const schema = SCHEMAS[entity];
