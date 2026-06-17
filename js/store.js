@@ -57,3 +57,18 @@ export function saveAzienda(obj) {
   write(KEYS.azienda, obj);
   return obj;
 }
+
+export function exportAll() {
+  const out = {};
+  for (const key of Object.values(KEYS)) {
+    const value = read(key);
+    if (value !== null) out[key] = value;
+  }
+  return out;
+}
+
+export function importAll(data) {
+  for (const key of Object.values(KEYS)) {
+    if (key in data) write(key, data[key]);
+  }
+}

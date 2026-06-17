@@ -54,3 +54,22 @@ test('azienda is a single object, not a list', () => {
   saveAzienda({ denominazione: 'Mia Srl', piva: '01234567890' });
   assert.equal(getAzienda().piva, '01234567890');
 });
+
+import { exportAll, importAll } from '../js/store.js';
+
+test('exportAll returns only populated keys', () => {
+  setBackend(memoryBackend());
+  save('clienti', { denominazione: 'A' });
+  const dump = exportAll();
+  assert.ok('tr_clienti' in dump);
+  assert.equal('tr_veicoli' in dump, false);
+});
+
+test('importAll round-trips an exported dump', () => {
+  setBackend(memoryBackend());
+  save('clienti', { denominazione: 'A' });
+  const dump = exportAll();
+  setBackend(memoryBackend()); // fresh, empty
+  importAll(dump);
+  assert.equal(list('clienti')[0].denominazione, 'A');
+});
