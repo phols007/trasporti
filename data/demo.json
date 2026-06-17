@@ -27,10 +27,10 @@
     { "id": "p3", "nominativo": "Anna Verdi", "ruolo": "responsabile tecnico", "patentinoADR": { "presente": true, "scadenza": "2027-05-01", "specializzazioni": "esplosivi, cisterne" }, "abilitazioneRT": { "categorie": "4, 5", "validita": "2028-01-01" }, "formazione": "RT categorie 4-5" }
   ],
   "tr_rifiuti": [
-    { "id": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "hp": "HP14", "statoFisico": "solido", "schedaAnalisi": "", "operazioneRD": "D15", "adr": { "un": "3509", "classe": "9", "gruppoImballaggio": "", "esente11336": false } },
-    { "id": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "operazioneRD": "D15", "adr": {} },
-    { "id": "r3", "codiceEER": "160601", "descrizione": "Batterie al piombo", "pericoloso": true, "hp": "HP8", "statoFisico": "solido", "operazioneRD": "R4", "adr": { "un": "2794", "classe": "8", "gruppoImballaggio": "", "esente11336": false } },
-    { "id": "r4", "codiceEER": "170405", "descrizione": "Ferro e acciaio", "pericoloso": false, "statoFisico": "solido", "operazioneRD": "R4", "adr": {} }
+    { "id": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "hp": "HP14 - Ecotossico", "statoFisico": "solido", "schedaAnalisi": "", "operazioneRD": "D15 - Deposito preliminare", "adr": { "un": "3509", "classe": "9 - Materie e oggetti pericolosi diversi", "gruppoImballaggio": "II - Pericolo medio", "esente11336": false } },
+    { "id": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "operazioneRD": "D15 - Deposito preliminare", "adr": {} },
+    { "id": "r3", "codiceEER": "160601", "descrizione": "Batterie al piombo", "pericoloso": true, "hp": "HP8 - Corrosivo", "statoFisico": "solido", "operazioneRD": "R4 - Riciclo metalli e composti", "adr": { "un": "2794", "classe": "8 - Materie corrosive", "gruppoImballaggio": "II - Pericolo medio", "esente11336": false } },
+    { "id": "r4", "codiceEER": "170405", "descrizione": "Ferro e acciaio", "pericoloso": false, "statoFisico": "solido", "operazioneRD": "R4 - Riciclo metalli e composti", "adr": {} }
   ],
   "tr_ordini": [
     {
