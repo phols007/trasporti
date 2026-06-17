@@ -88,7 +88,7 @@ form input[type="text"], form input[type="date"], form input[type="datetime-loca
 .ord-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 .pill-Bozza { background: var(--panel); color: var(--muted); }
 .pill-Confermato { background: var(--accent-bg); color: var(--accent-ink); }
-.pill-In.trasporto, .pill-trasporto { background: var(--giallo-bg); color: var(--giallo); }
+.pill-In-trasporto { background: var(--giallo-bg); color: var(--giallo); }
 .pill-Concluso { background: var(--accent-bg); color: var(--accent-ink); }
 .linkrow { cursor: pointer; }
 .linkrow:hover td { background: var(--hover); }

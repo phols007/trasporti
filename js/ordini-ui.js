@@ -7,7 +7,7 @@ import { search } from './eer.js';
 const view = () => document.getElementById('view');
 const crumb = () => document.getElementById('breadcrumb');
 const esc = (s) => String(s ?? '');
-const statoClass = (s) => 'pill-' + s.replace(/\s+/g, '.');
+const statoClass = (s) => 'pill-' + s.replace(/\s+/g, '-');
 
 function anagrafiche() {
   return { azienda: getAzienda(), veicoli: list('veicoli'), personale: list('personale'), destinatari: list('destinatari') };
