@@ -12,11 +12,13 @@ let backend = (typeof localStorage !== 'undefined') ? localStorage : null;
 export function setBackend(b) { backend = b; }
 
 function read(key) {
+  if (!backend) throw new Error('setBackend() must be called before using the store');
   const raw = backend.getItem(key);
   return raw ? JSON.parse(raw) : null;
 }
 
 function write(key, value) {
+  if (!backend) throw new Error('setBackend() must be called before using the store');
   backend.setItem(key, JSON.stringify(value));
 }
 
@@ -38,7 +40,7 @@ export function save(entity, record) {
     const i = items.findIndex((r) => r.id === record.id);
     if (i >= 0) items[i] = record; else items.push(record);
   } else {
-    record.id = genId();
+    record = { ...record, id: genId() };
     items.push(record);
   }
   write(KEYS[entity], items);
@@ -108,5 +110,5 @@ export function getScadenze(today = new Date()) {
   if (az.albo) push('Azienda', az.denominazione || '', 'Iscrizione Albo', az.albo.scadenza);
   if (az.consulenteADR) push('Azienda', az.denominazione || '', 'Consulente ADR', az.consulenteADR.validita);
 
-  return rows.sort((a, b) => (a.scadenza < b.scadenza ? -1 : 1));
+  return rows.sort((a, b) => a.scadenza.localeCompare(b.scadenza));
 }
