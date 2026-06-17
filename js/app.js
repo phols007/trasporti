@@ -2,9 +2,10 @@
 import { SCHEMAS } from './schemas.js';
 import { list, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze } from './store.js';
 import { loadCatalog, search } from './eer.js';
+import { svg } from './icons.js';
 
 const ENTITIES = ['rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari', 'azienda'];
-const ICONS = { rifiuti: '🗑', veicoli: '🚚', personale: '👤', clienti: '🏢', destinatari: '🏭', azienda: '🏛', scadenzario: '⏰' };
+const ICON_NAME = { rifiuti: 'rifiuti', veicoli: 'veicoli', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 const breadcrumb = document.getElementById('breadcrumb');
@@ -21,7 +22,7 @@ function btn(label, onClick, enabled = true) {
 function navItem(label, icon, active, onClick, opts = {}) {
   const b = document.createElement('button');
   b.className = 'nav-item';
-  b.innerHTML = `<span class="ic">${icon}</span><span>${label}</span>`;
+  b.innerHTML = `<span class="ic-wrap">${icon}</span><span>${label}</span>`;
   if (active) b.setAttribute('aria-current', 'true');
   if (opts.disabled) b.disabled = true;
   else b.addEventListener('click', onClick);
@@ -32,12 +33,15 @@ function navItem(label, icon, active, onClick, opts = {}) {
 function buildSidebar() {
   nav.innerHTML = '';
   const g = document.createElement('div'); g.className = 'nav-group'; g.textContent = 'Anagrafiche'; nav.append(g);
-  for (const e of ENTITIES) nav.append(navItem(SCHEMAS[e].label, ICONS[e], current === e, () => selectEntity(e)));
+  for (const e of ENTITIES) nav.append(navItem(SCHEMAS[e].label, svg(ICON_NAME[e]), current === e, () => selectEntity(e)));
   const overdue = getScadenze().filter((r) => r.stato !== 'ok').length;
-  nav.append(navItem('Scadenzario', ICONS.scadenzario, current === 'scadenzario', () => selectScadenzario(), overdue ? { badge: overdue } : {}));
-  for (const grp of ['Ordini', 'FIR', 'Registro']) {
+  nav.append(navItem('Scadenzario', svg('scadenzario'), current === 'scadenzario', () => selectScadenzario(), overdue ? { badge: overdue } : {}));
+  const og = document.createElement('div'); og.className = 'nav-group'; og.textContent = 'Ordini'; nav.append(og);
+  nav.append(navItem('Ordini', svg('ordini'), current === 'ordini', () => selectOrdini()));
+  nav.append(navItem('Nuovo ordine', svg('nuovo'), false, () => { current = 'ordini'; buildSidebar(); ordiniUI.showForm(null); }));
+  for (const grp of ['FIR', 'Registro']) {
     const gh = document.createElement('div'); gh.className = 'nav-group'; gh.textContent = grp; nav.append(gh);
-    nav.append(navItem('Prossimamente', '·', false, null, { disabled: true }));
+    nav.append(navItem('Prossimamente', '', false, null, { disabled: true }));
   }
 }
 
