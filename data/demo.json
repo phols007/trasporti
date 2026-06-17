@@ -1,0 +1,50 @@
+{
+  "tr_settings": { "operatore": "Mario" },
+  "tr_azienda": {
+    "denominazione": "EcoTrasporti Srl",
+    "piva": "01234567890",
+    "albo": { "numero": "MI012345", "categorie": "4, 5", "classi": "D", "scadenza": "2026-06-30", "garanzia": "sì" },
+    "rentri": { "stato": "attivo", "data": "2026-01-15" },
+    "consulenteADR": { "nominativo": "", "validita": "" }
+  },
+  "tr_clienti": [
+    { "id": "c1", "denominazione": "Officina Rossi Srl", "pivaCf": "02233445566", "indirizzo": "Via Esempio 12, Milano", "unitaLocali": "Milano", "contatti": "02-1234567" }
+  ],
+  "tr_destinatari": [
+    { "id": "d1", "denominazione": "EcoSmaltimenti SpA", "piva": "09876543210", "indirizzoImpianto": "Via Impianto 5, Brescia", "autorizzazioni": "150110 R13, 200301 D15" }
+  ],
+  "tr_veicoli": [
+    { "id": "v1", "targa": "AB123CD", "rimorchio": "", "categoriaAlbo": "5", "tipiRifiutoTrasportabili": "pericolosi e non", "geoloc": false, "dotazioneADR": true, "portata": "35 q", "volume": "20 mc", "scadenze": { "revisione": "2026-09-01", "assicurazione": "2026-12-31", "bollo": "2027-01-31", "adr": "2026-07-10" } }
+  ],
+  "tr_personale": [
+    { "id": "p1", "nominativo": "Mario Rossi", "ruolo": "autista", "patentinoADR": { "presente": true, "scadenza": "2026-07-05", "specializzazioni": "cisterne" }, "abilitazioneRT": { "categorie": "", "validita": "" }, "formazione": "base ADR" }
+  ],
+  "tr_rifiuti": [
+    { "id": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "hp": "HP14", "statoFisico": "solido", "schedaAnalisi": "", "operazioneRD": "D15", "adr": { "un": "3509", "classe": "9", "gruppoImballaggio": "", "esente11336": false } },
+    { "id": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "operazioneRD": "D15", "adr": {} }
+  ],
+  "tr_ordini": [
+    {
+      "id": "o1",
+      "numero": "OL-0001",
+      "stato": "In trasporto",
+      "dataCreazione": "2026-06-15T09:00:00",
+      "puntoRitiro": "Via Esempio 12, Milano",
+      "cliente": { "rifId": "c1", "denominazione": "Officina Rossi Srl", "unitaLocale": "Milano" },
+      "destinatario": { "rifId": "d1", "denominazione": "EcoSmaltimenti SpA" },
+      "veicoloId": "v1",
+      "autistaId": "p1",
+      "dataOraTrasporto": "2026-07-01T08:00",
+      "note": "Ritiro mattutino, accesso da retro.",
+      "righe": [
+        { "source": "anagrafica", "rifiutoId": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "3509", "classe": "9" }, "qtaStimata": "200 kg", "colli": "4", "imballaggio": "fusti" },
+        { "source": "eer", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "120 kg", "colli": "2", "imballaggio": "bancale" }
+      ],
+      "timeline": [
+        { "stato": "Bozza", "ts": "2026-06-15T09:00:00", "operatore": "Mario" },
+        { "stato": "Confermato", "ts": "2026-06-15T10:30:00", "operatore": "Mario" },
+        { "stato": "In trasporto", "ts": "2026-07-01T08:00:00", "operatore": "Mario" }
+      ]
+    }
+  ]
+}

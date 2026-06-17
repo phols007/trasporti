@@ -190,8 +190,19 @@ function applyEer(input, m) {
   if (peric) peric.checked = m.pericoloso;
 }
 
+async function seedIfEmpty() {
+  const vuoto = ['ordini', 'rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari'].every((e) => list(e).length === 0)
+    && !getAzienda().denominazione;
+  if (!vuoto) return;
+  try {
+    const res = await fetch('data/demo.json');
+    if (res.ok) importAll(await res.json());
+  } catch (e) { console.warn('dati demo non caricati', e); }
+}
+
 async function bootstrap() {
   try { await loadCatalog(); } catch (e) { console.warn('catalogo EER non caricato', e); }
+  await seedIfEmpty();
   selectEntity('rifiuti'); // builds sidebar, breadcrumb, and first view
   const userbar = document.querySelector('.userbar');
   if (userbar) {
