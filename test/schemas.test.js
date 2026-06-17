@@ -20,3 +20,14 @@ test('veicoli groups its scadenze as date fields', () => {
   assert.ok(group);
   assert.ok(group.fields.every((f) => f.type === 'date'));
 });
+
+test('rifiuti HP is multiselect and key fields are required', () => {
+  const r = SCHEMAS.rifiuti;
+  const hp = r.fields.find((f) => f.key === 'hp');
+  assert.equal(hp.type, 'multiselect');
+  assert.ok(Array.isArray(hp.options) && hp.options.length === 15);
+  assert.equal(r.fields.find((f) => f.key === 'codiceEER').required, true);
+  assert.equal(r.fields.find((f) => f.key === 'descrizione').required, true);
+  assert.equal(r.fields.find((f) => f.key === 'pericoloso').readonly, true);
+  assert.ok(r.fields.find((f) => f.key === 'caratterizzazione' && f.type === 'group'));
+});

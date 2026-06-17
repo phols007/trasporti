@@ -3,17 +3,17 @@ export const SCHEMAS = {
     label: 'Rifiuti',
     listColumns: ['codiceEER', 'descrizione', 'pericoloso', 'statoFisico'],
     fields: [
-      { key: 'codiceEER', label: 'Codice EER', type: 'eer' },
-      { key: 'descrizione', label: 'Descrizione', type: 'text' },
-      { key: 'pericoloso', label: 'Pericoloso', type: 'checkbox' },
+      { key: 'codiceEER', label: 'Codice EER', type: 'eer', required: true },
+      { key: 'descrizione', label: 'Descrizione', type: 'text', required: true },
+      { key: 'pericoloso', label: 'Pericoloso', type: 'checkbox', readonly: true },
       { key: 'statoFisico', label: 'Stato fisico', type: 'select',
         options: ['solido', 'fangoso palabile', 'liquido', 'polverulento', 'vischioso', 'gassoso'] },
-      { key: 'hp', label: 'Caratteristica HP', type: 'select', options: [
+      { key: 'hp', label: 'Caratteristiche HP', type: 'multiselect', options: [
         'HP1 - Esplosivo', 'HP2 - Comburente', 'HP3 - Infiammabile', 'HP4 - Irritante',
         'HP5 - Tossicità specifica per organi bersaglio', 'HP6 - Tossicità acuta', 'HP7 - Cancerogeno',
         'HP8 - Corrosivo', 'HP9 - Infettivo', 'HP10 - Tossico per la riproduzione', 'HP11 - Mutageno',
         'HP12 - Liberazione di gas a tossicità acuta', 'HP13 - Sensibilizzante', 'HP14 - Ecotossico',
-        'HP15 - Capace di produrre un’altra sostanza pericolosa' ] },
+        'HP15 - Capace di produrre un\'altra sostanza pericolosa' ] },
       { key: 'schedaAnalisi', label: 'Scheda/analisi (voci a specchio)', type: 'text' },
       { key: 'operazioneRD', label: 'Operazione R/D', type: 'select', options: [
         'R1 - Utilizzo come combustibile', 'R2 - Rigenerazione solventi', 'R3 - Riciclo sostanze organiche',
@@ -26,6 +26,13 @@ export const SCHEMAS = {
         'D9 - Trattamento fisico-chimico', 'D10 - Incenerimento a terra', 'D11 - Incenerimento in mare',
         'D12 - Deposito permanente', 'D13 - Raggruppamento preliminare', 'D14 - Ricondizionamento preliminare',
         'D15 - Deposito preliminare' ] },
+      { key: 'caratterizzazione', label: 'Caratterizzazione', type: 'group', fields: [
+        { key: 'provenienza', label: 'Provenienza / processo', type: 'text' },
+        { key: 'unitaMisura', label: 'Unità di misura', type: 'select', options: ['kg', 't', 'l', 'mc', 'n. colli'] },
+        { key: 'dataAnalisi', label: 'Data analisi', type: 'date' },
+        { key: 'nRapporto', label: 'N. rapporto di prova', type: 'text' },
+        { key: 'aSpecchio', label: 'Voce a specchio', type: 'checkbox' },
+      ] },
       { key: 'adr', label: 'ADR', type: 'group', fields: [
         { key: 'un', label: 'Numero UN', type: 'text' },
         { key: 'classe', label: 'Classe', type: 'select', options: [
