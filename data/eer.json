@@ -1,0 +1,62 @@
+[
+  {
+    "codice": "150101",
+    "descrizione": "imballaggi in carta e cartone",
+    "pericoloso": false
+  },
+  {
+    "codice": "150102",
+    "descrizione": "imballaggi in plastica",
+    "pericoloso": false
+  },
+  {
+    "codice": "150103",
+    "descrizione": "imballaggi in legno",
+    "pericoloso": false
+  },
+  {
+    "codice": "150106",
+    "descrizione": "imballaggi in materiali misti",
+    "pericoloso": false
+  },
+  {
+    "codice": "150110",
+    "descrizione": "imballaggi contenenti residui di sostanze pericolose o contaminati da tali sostanze",
+    "pericoloso": true
+  },
+  {
+    "codice": "160107",
+    "descrizione": "filtri dell olio",
+    "pericoloso": true
+  },
+  {
+    "codice": "160601",
+    "descrizione": "batterie al piombo",
+    "pericoloso": true
+  },
+  {
+    "codice": "170405",
+    "descrizione": "ferro e acciaio",
+    "pericoloso": false
+  },
+  {
+    "codice": "170904",
+    "descrizione": "rifiuti misti dell attivita di costruzione e demolizione",
+    "pericoloso": false
+  },
+  {
+    "codice": "200301",
+    "descrizione": "rifiuti urbani non differenziati",
+    "pericoloso": false
+  },
+  {
+    "codice": "200307",
+    "descrizione": "rifiuti ingombranti",
+    "pericoloso": false
+  },
+  {
+    "codice": "130208",
+    "descrizione": "altri oli per motori, ingranaggi e lubrificazione",
+    "pericoloso": true
+  }
+]

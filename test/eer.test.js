@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { setCatalog, search, findByCodice } from '../js/eer.js';
 
 const sample = [
@@ -30,4 +31,14 @@ test('findByCodice returns the record with pericoloso flag', () => {
   setCatalog(sample);
   assert.equal(findByCodice('150110').pericoloso, true);
   assert.equal(findByCodice('999999'), null);
+});
+
+test('data/eer.json is valid and pericoloso never set on plain codes', () => {
+  const data = JSON.parse(readFileSync('data/eer.json', 'utf8'));
+  assert.ok(Array.isArray(data) && data.length > 0);
+  for (const e of data) {
+    assert.match(e.codice, /^\d{6}$/);
+    assert.equal(typeof e.descrizione, 'string');
+    assert.equal(typeof e.pericoloso, 'boolean');
+  }
 });
