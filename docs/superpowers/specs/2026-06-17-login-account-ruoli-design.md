@@ -59,9 +59,14 @@ CRUD account:
 - Campi: username, password, ruolo (select admin/ufficio/autista), **autista collegato** (select dai `Personale` con ruolo autista; mostrato solo se ruolo=autista), nome.
 - Lista: nome · username · ruolo. Nuovo / Modifica / Elimina (con conferma). Non si può eliminare l'ultimo admin (almeno un admin deve restare).
 
-## 8. Logout (card utente)
+## 8. Card utente: cambio utente / logout
 
-La card utente in basso a sinistra mostra **nome + ruolo** dell'utente loggato e un bottone **Logout** → `clearSession()` → ritorna alla schermata di login. (Sostituisce l'attuale prompt "imposta operatore"; il nome operatore per la timeline diventa il `nome` dell'utente loggato.)
+La card utente in basso a sinistra è il **controllo per cambiare utente**:
+- Mostra sempre **chi sei**: nome + ruolo dell'utente loggato (e avatar con iniziale).
+- **Cliccando la card** si apre un piccolo menu con **"Cambia utente"** ed **"Esci"** (entrambi: `clearSession()` → schermata di login, dove si accede come un altro utente). "Cambia utente" è il nome esplicito perché l'utente capisca che da lì passa a un altro account.
+- Sostituisce l'attuale prompt "imposta operatore"; il nome operatore per la timeline diventa il `nome` dell'utente loggato.
+
+Così il cambio utente è sempre a portata: card → Cambia utente → login con un altro account.
 
 ## 9. Architettura
 
@@ -86,6 +91,6 @@ js/
 - [ ] Schermata login gate; sessione persiste fino al logout.
 - [ ] Nav filtrata per ruolo; admin vede Utenti, ufficio no, autista solo i suoi ordini.
 - [ ] Sezione Utenti (admin): CRUD account, autista collegato, vincolo ultimo admin.
-- [ ] Logout dalla card; operatore timeline = nome utente loggato.
+- [ ] Card utente mostra chi sei; click → "Cambia utente"/"Esci" → login. Operatore timeline = nome utente loggato.
 - [ ] Demo con utenti; login provabile.
 - [ ] `node --test` verde; login/ruoli verificati in browser.
