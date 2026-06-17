@@ -1,6 +1,6 @@
 // js/app.js
 import { SCHEMAS } from './schemas.js';
-import { list, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze } from './store.js';
+import { list, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze, getSettings, saveSettings } from './store.js';
 import { loadCatalog, search } from './eer.js';
 import { svg } from './icons.js';
 import * as ordiniUI from './ordini-ui.js';
@@ -193,6 +193,17 @@ function applyEer(input, m) {
 async function bootstrap() {
   try { await loadCatalog(); } catch (e) { console.warn('catalogo EER non caricato', e); }
   selectEntity('rifiuti'); // builds sidebar, breadcrumb, and first view
+  const userbar = document.querySelector('.userbar');
+  if (userbar) {
+    const nameEl = userbar.querySelector('strong');
+    nameEl.textContent = getSettings().operatore || 'Operatore';
+    userbar.style.cursor = 'pointer';
+    userbar.title = 'Imposta nome operatore';
+    userbar.addEventListener('click', () => {
+      const v = prompt('Nome operatore (usato nello storico ordini):', getSettings().operatore || '');
+      if (v !== null) { saveSettings({ ...getSettings(), operatore: v }); nameEl.textContent = v || 'Operatore'; }
+    });
+  }
 }
 
 bootstrap();
