@@ -367,8 +367,8 @@ function displayValue(f, value) {
 
 function renderDetail(entity, record) {
   const schema = SCHEMAS[entity];
+  // NOTE: in app.js `view` and `breadcrumb` are element constants (document.getElementById), NOT functions.
   breadcrumb.innerHTML = `Anagrafiche / ${schema.label} / <b>${record.denominazione || ''}</b>`;
-  const v = view(); 
   const titleRow = document.createElement('div'); titleRow.className = 'title-row';
   titleRow.innerHTML = `<h2>${record.denominazione || schema.label}</h2>`;
   const panel = document.createElement('div'); panel.className = 'panel';
@@ -392,12 +392,12 @@ function renderDetail(entity, record) {
   const edit = btn('Modifica', () => renderForm(entity, record)); edit.className = 'btn btn-primary';
   const del = btn('Elimina', () => { if (confirm('Eliminare?')) { remove(entity, record.id); selectEntity(entity); } });
   actions.append(edit, del);
-  v.innerHTML = '';
-  v.append(titleRow, panel, actions);
+  view.innerHTML = '';
+  view.append(titleRow, panel, actions);
 }
 ```
 
-Note: `view`, `breadcrumb`, `btn`, `renderForm`, `selectEntity`, `remove`, `getById`, `SCHEMAS` already exist in `app.js`. If `view` is referenced elsewhere as the const `view` element (not a function), use that same reference here — match the existing accessor.
+Note: `view`, `breadcrumb`, `btn`, `renderForm`, `selectEntity`, `remove`, `getById`, `SCHEMAS` already exist in `app.js`. `view` and `breadcrumb` are element constants (`document.getElementById(...)`), used directly (no call parentheses). `.title-row` CSS exists from Module #2.
 
 - [ ] **Step 2: Make Clienti rows clickable + popover in renderList**
 
