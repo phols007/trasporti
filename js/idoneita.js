@@ -1,0 +1,71 @@
+function days(dateStr, today) {
+  if (!dateStr) return null;
+  const d = new Date(String(dateStr).slice(0, 10) + 'T00:00:00');
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((d - t) / 86400000);
+}
+
+export function getWarnings(ordine, anagrafiche, today = new Date()) {
+  const { azienda = {}, veicoli = [], personale = [], destinatari = [] } = anagrafiche || {};
+  const W = [];
+  const add = (level, code, msg) => W.push({ level, code, msg });
+
+  const righe = ordine.righe || [];
+  const hasPericoloso = righe.some((r) => r.pericoloso);
+  const adr = righe.some((r) => r.pericoloso || (r.adr && (r.adr.un || r.adr.classe)));
+  const refCreaz = new Date((ordine.dataCreazione || '').slice(0, 10) + 'T00:00:00');
+  const refTrasp = ordine.dataOraTrasporto ? new Date(String(ordine.dataOraTrasporto).slice(0, 10) + 'T00:00:00') : today;
+  const creazRef = ordine.dataCreazione ? refCreaz : today;
+
+  const veicolo = veicoli.find((v) => v.id === ordine.veicoloId);
+  const autista = personale.find((p) => p.id === ordine.autistaId);
+  const dest = destinatari.find((d) => d.id === (ordine.destinatario && ordine.destinatario.rifId));
+
+  // Albo
+  if (azienda.albo && azienda.albo.scadenza) {
+    const g = days(azienda.albo.scadenza, creazRef);
+    if (g < 0) add('critico', 'albo_scaduto', "Iscrizione Albo scaduta alla data dell'ordine.");
+    else if (g <= 30) add('attenzione', 'albo_in_scadenza', `Iscrizione Albo in scadenza (${g} giorni).`);
+  }
+  // RENTRI
+  if (azienda.rentri && azienda.rentri.stato && azienda.rentri.stato.toLowerCase() !== 'attivo') {
+    add('attenzione', 'rentri_inattivo', 'Iscrizione RENTRI non attiva.');
+  }
+  // Veicolo categoria
+  if (veicolo && hasPericoloso && veicolo.categoriaAlbo !== '5') {
+    add('critico', 'veicolo_categoria', 'Rifiuti pericolosi ma veicolo non in categoria Albo 5.');
+  }
+  // Veicolo scadenze
+  if (veicolo && veicolo.scadenze) {
+    for (const [k, lbl] of [['revisione', 'Revisione'], ['assicurazione', 'Assicurazione'], ['adr', 'ADR']]) {
+      const g = days(veicolo.scadenze[k], refTrasp);
+      if (g !== null && g < 0) add('critico', 'veicolo_scadenza', `${lbl} del veicolo scaduta alla data del trasporto.`);
+    }
+  }
+  // Autista ADR
+  if (adr && autista) {
+    const lic = autista.patentinoADR;
+    const g = lic ? days(lic.scadenza, refTrasp) : null;
+    const valido = lic && lic.presente && (g === null || g >= 0);
+    if (!valido) add('critico', 'autista_adr', "Trasporto ADR ma patentino ADR dell'autista mancante o scaduto.");
+  }
+  // Geoloc cat 5 (obbligo dal 30/06/2026)
+  if (veicolo && veicolo.categoriaAlbo === '5' && !veicolo.geoloc) {
+    const g = days('2026-06-30', refTrasp);
+    if (g !== null && g <= 0) add('attenzione', 'geoloc_cat5', 'Veicolo cat. 5 senza geolocalizzazione (obbligo dal 30/06/2026).');
+  }
+  // Destinatario autorizzato all'EER (autorizzazioni è testo libero in #1)
+  if (dest && dest.autorizzazioni) {
+    for (const r of righe) {
+      if (r.codiceEER && !String(dest.autorizzazioni).includes(r.codiceEER)) {
+        add('attenzione', 'destinatario_eer', `Destinatario non autorizzato al codice EER ${r.codiceEER}.`);
+        break;
+      }
+    }
+  }
+  // Consulente ADR
+  if (hasPericoloso && !(azienda.consulenteADR && azienda.consulenteADR.nominativo)) {
+    add('attenzione', 'consulente_adr', 'Rifiuti pericolosi ma nessun consulente ADR (DGSA) registrato.');
+  }
+  return W;
+}
