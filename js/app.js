@@ -67,7 +67,14 @@ function renderList(entity) {
     tr.innerHTML = schema.listColumns.map((c) => `<td>${fmt(r[c])}</td>`).join('');
     const td = document.createElement('td');
     td.append(btn('Modifica', () => renderForm(entity, r)), btn('Elimina', () => { if (confirm('Eliminare?')) { remove(entity, r.id); selectEntity(entity); } }));
-    tr.append(td); tbody.append(tr);
+    tr.append(td);
+    if (entity === 'clienti') {
+      tr.classList.add('linkrow');
+      tr.addEventListener('click', (ev) => { if (ev.target.tagName !== 'BUTTON') renderDetail('clienti', r); });
+      tr.addEventListener('mouseenter', () => showPopover(tr, r));
+      tr.addEventListener('mouseleave', hidePopover);
+    }
+    tbody.append(tr);
   }
   table.append(tbody);
   const head = document.createElement('div'); head.className = 'section-head'; head.textContent = schema.label;
@@ -219,6 +226,58 @@ function applyEer(input, m) {
   if (desc) desc.value = m.descrizione;
   if (peric) peric.checked = m.pericoloso;
 }
+
+function displayValue(f, value) {
+  if (f.type === 'checkbox') return value ? 'Sì' : 'No';
+  if (f.type === 'multiselect') return Array.isArray(value) ? value.join(', ') : (value || '—');
+  return (value ?? '') === '' ? '—' : value;
+}
+
+function renderDetail(entity, record) {
+  const schema = SCHEMAS[entity];
+  breadcrumb.innerHTML = `Anagrafiche / ${schema.label} / <b>${record.denominazione || ''}</b>`;
+  const titleRow = document.createElement('div'); titleRow.className = 'title-row';
+  titleRow.innerHTML = `<h2>${record.denominazione || schema.label}</h2>`;
+  const panel = document.createElement('div'); panel.className = 'panel';
+  for (const f of schema.fields) {
+    if (f.type === 'group') {
+      const fs = document.createElement('div');
+      fs.innerHTML = `<div class="section-head">${f.label}</div>`;
+      for (const sub of f.fields) {
+        const row = document.createElement('div');
+        row.innerHTML = `<span style="color:var(--muted)">${sub.label}:</span> ${displayValue(sub, (record[f.key] || {})[sub.key])}`;
+        fs.append(row);
+      }
+      panel.append(fs);
+    } else {
+      const row = document.createElement('div'); row.style.margin = '0.3rem 0';
+      row.innerHTML = `<span style="color:var(--muted)">${f.label}:</span> ${displayValue(f, record[f.key])}`;
+      panel.append(row);
+    }
+  }
+  const actions = document.createElement('div'); actions.className = 'form-actions';
+  const edit = btn('Modifica', () => renderForm(entity, record)); edit.className = 'btn btn-primary';
+  const del = btn('Elimina', () => { if (confirm('Eliminare?')) { remove(entity, record.id); selectEntity(entity); } });
+  actions.append(edit, del);
+  view.innerHTML = '';
+  view.append(titleRow, panel, actions);
+}
+
+let popoverEl = null;
+function showPopover(anchor, r) {
+  hidePopover();
+  popoverEl = document.createElement('div');
+  popoverEl.className = 'popover';
+  popoverEl.innerHTML = `<strong>${r.denominazione || ''}</strong>`
+    + `<div>P.IVA/C.F.: ${r.pivaCf || '—'}</div>`
+    + `<div>${r.indirizzo || '—'}</div>`
+    + `<div>${r.contatti || '—'}</div>`;
+  document.body.append(popoverEl);
+  const rect = anchor.getBoundingClientRect();
+  popoverEl.style.top = `${window.scrollY + rect.bottom + 4}px`;
+  popoverEl.style.left = `${window.scrollX + rect.left + 24}px`;
+}
+function hidePopover() { if (popoverEl) { popoverEl.remove(); popoverEl = null; } }
 
 async function seedIfEmpty() {
   const vuoto = ['ordini', 'rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari'].every((e) => list(e).length === 0)
