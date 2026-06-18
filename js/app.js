@@ -1,6 +1,6 @@
 // js/app.js
 import { SCHEMAS } from './schemas.js';
-import { list, getById, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze, getSettings, saveSettings, getSession, saveSession, clearSession } from './store.js';
+import { list, getById, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze, getSettings, saveSettings, getSession, saveSession, clearSession, migraVeicoli } from './store.js';
 import { loadCatalog, search } from './eer.js';
 import { svg } from './icons.js';
 import * as ordiniUI from './ordini-ui.js';
@@ -9,8 +9,8 @@ import * as loginUI from './login-ui.js';
 import { seedAdminIfEmpty, SEZIONI_RUOLO, puoVedere } from './auth.js';
 import * as utentiUI from './utenti-ui.js';
 
-const ENTITIES = ['rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari', 'azienda'];
-const ICON_NAME = { rifiuti: 'rifiuti', veicoli: 'veicoli', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
+const ENTITIES = ['rifiuti', 'trattori', 'rimorchi', 'personale', 'clienti', 'destinatari', 'azienda'];
+const ICON_NAME = { rifiuti: 'rifiuti', trattori: 'trattori', rimorchi: 'rimorchi', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 const breadcrumb = document.getElementById('breadcrumb');
@@ -347,6 +347,7 @@ function logout() { clearSession(); activeUser = null; loginUI.showLogin(onLogin
 async function bootstrap() {
   try { await loadCatalog(); } catch (e) { console.warn('catalogo EER non caricato', e); }
   await seedIfEmpty();
+  migraVeicoli();
   seedUsers();
   const u = currentUser();
   if (!u) { loginUI.showLogin(onLogin); return; }

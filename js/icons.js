@@ -2,6 +2,8 @@
 export const ICONS = {
   rifiuti: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
   veicoli: '<path d="M3 13h11V6H3zM14 9h4l3 3v1h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>',
+  trattori: '<path d="M3 13h9V7H3zM12 10h4l3 3v1h-7z"/><circle cx="6.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/>',
+  rimorchi: '<path d="M2 14h14V8H2zM16 14h6M18 14v3M9 17a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>',
   personale: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/>',
   clienti: '<path d="M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 11h3a1 1 0 0 1 1 1v9M8 8h2M8 12h2M8 16h2"/>',
   destinatari: '<path d="M3 21V9l6-3v3l6-3v3l6-3v15M7 21v-4h3v4M14 13h2M14 17h2"/>',
