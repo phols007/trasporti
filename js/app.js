@@ -37,16 +37,28 @@ function navItem(label, icon, active, onClick, opts = {}) {
 
 function buildSidebar() {
   nav.innerHTML = '';
-  const g = document.createElement('div'); g.className = 'nav-group'; g.textContent = 'Anagrafiche'; nav.append(g);
-  for (const e of ENTITIES) nav.append(navItem(SCHEMAS[e].label, svg(ICON_NAME[e]), current === e, () => selectEntity(e)));
-  const overdue = getScadenze().filter((r) => r.stato !== 'ok').length;
-  nav.append(navItem('Scadenzario', svg('scadenzario'), current === 'scadenzario', () => selectScadenzario(), overdue ? { badge: overdue } : {}));
-  const og = document.createElement('div'); og.className = 'nav-group'; og.textContent = 'Ordini'; nav.append(og);
-  nav.append(navItem('Ordini', svg('ordini'), current === 'ordini', () => selectOrdini()));
-  nav.append(navItem('Nuovo ordine', svg('nuovo'), false, () => { current = 'ordini'; buildSidebar(); ordiniUI.showForm(null); }));
-  for (const grp of ['FIR', 'Registro']) {
-    const gh = document.createElement('div'); gh.className = 'nav-group'; gh.textContent = grp; nav.append(gh);
-    nav.append(navItem('Prossimamente', '', false, null, { disabled: true }));
+  const can = (s) => activeUser && puoVedere(activeUser.ruolo, s);
+
+  if (can('anagrafiche')) {
+    const g = document.createElement('div'); g.className = 'nav-group'; g.textContent = 'Anagrafiche'; nav.append(g);
+    for (const e of ENTITIES) nav.append(navItem(SCHEMAS[e].label, svg(ICON_NAME[e]), current === e, () => selectEntity(e)));
+  }
+  if (can('scadenzario')) {
+    const overdue = getScadenze().filter((r) => r.stato !== 'ok').length;
+    nav.append(navItem('Scadenzario', svg('scadenzario'), current === 'scadenzario', () => selectScadenzario(), overdue ? { badge: overdue } : {}));
+  }
+  if (can('ordini')) {
+    const og = document.createElement('div'); og.className = 'nav-group'; og.textContent = 'Ordini'; nav.append(og);
+    nav.append(navItem('Ordini', svg('ordini'), current === 'ordini', () => selectOrdini()));
+    nav.append(navItem('Nuovo ordine', svg('nuovo'), false, () => { current = 'ordini'; buildSidebar(); ordiniUI.showForm(null); }));
+  }
+  if (can('mieiordini')) {
+    const mg = document.createElement('div'); mg.className = 'nav-group'; mg.textContent = 'Autista'; nav.append(mg);
+    nav.append(navItem('I miei ordini', svg('mieiordini'), current === 'mieiordini', () => selectMieiOrdini()));
+  }
+  if (can('utenti')) {
+    const ug = document.createElement('div'); ug.className = 'nav-group'; ug.textContent = 'Amministrazione'; nav.append(ug);
+    nav.append(navItem('Utenti', svg('utenti'), current === 'utenti', () => selectUtenti()));
   }
 }
 
@@ -58,6 +70,8 @@ function selectEntity(e) {
 }
 function selectScadenzario() { current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
 function selectOrdini() { current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
+function selectUtenti() { current = 'utenti'; buildSidebar(); view.innerHTML = '<div class="panel">Utenti — in arrivo</div>'; }
+function selectMieiOrdini() { current = 'mieiordini'; buildSidebar(); selectOrdini(); }
 
 function renderList(entity) {
   const schema = SCHEMAS[entity];

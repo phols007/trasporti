@@ -9,6 +9,8 @@ export const ICONS = {
   scadenzario: '<circle cx="12" cy="13" r="7"/><path d="M12 13V9M12 13l3 2M9 3h6"/>',
   ordini: '<path d="M9 4h6v3H9zM7 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-1M9 12h6M9 16h6"/>',
   nuovo: '<path d="M12 5v14M5 12h14"/>',
+  utenti: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  mieiordini: '<path d="M9 4h6v3H9zM7 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-1M9 12l2 2 4-4"/>',
 };
 
 export function svg(name, size = 18) {
