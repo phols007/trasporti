@@ -304,8 +304,8 @@ function currentUser() {
 function goToSection(sez) {
   if (sez === 'scadenzario') return selectScadenzario();
   if (sez === 'ordini') return selectOrdini();
-  if (sez === 'utenti') return selectEntity('rifiuti'); // replaced in Task 5
-  if (sez === 'mieiordini') return selectOrdini();       // replaced in Task 6
+  if (sez === 'utenti') return selectUtenti();
+  if (sez === 'mieiordini') return selectMieiOrdini();
   return selectEntity('rifiuti');
 }
 
@@ -345,7 +345,7 @@ function logout() { clearSession(); activeUser = null; loginUI.showLogin(onLogin
 
 async function bootstrap() {
   try { await loadCatalog(); } catch (e) { console.warn('catalogo EER non caricato', e); }
-  seedIfEmpty();
+  await seedIfEmpty();
   seedUsers();
   const u = currentUser();
   if (!u) { loginUI.showLogin(onLogin); return; }
