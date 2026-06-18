@@ -7,6 +7,7 @@ import * as ordiniUI from './ordini-ui.js';
 import { validate } from './validate.js';
 import * as loginUI from './login-ui.js';
 import { seedAdminIfEmpty, SEZIONI_RUOLO, puoVedere } from './auth.js';
+import * as utentiUI from './utenti-ui.js';
 
 const ENTITIES = ['rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari', 'azienda'];
 const ICON_NAME = { rifiuti: 'rifiuti', veicoli: 'veicoli', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
@@ -70,7 +71,7 @@ function selectEntity(e) {
 }
 function selectScadenzario() { current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
 function selectOrdini() { current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
-function selectUtenti() { current = 'utenti'; buildSidebar(); view.innerHTML = '<div class="panel">Utenti — in arrivo</div>'; }
+function selectUtenti() { current = 'utenti'; buildSidebar(); utentiUI.showUtenti(); }
 function selectMieiOrdini() { current = 'mieiordini'; buildSidebar(); selectOrdini(); }
 
 function renderList(entity) {
