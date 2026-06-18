@@ -33,7 +33,7 @@ export function applicaPresaInCarico(ordine, presa, now = new Date()) {
   if (presa && presa.confermata) {
     const cur = STATI.indexOf(ordine.stato);
     const target = STATI.indexOf('In trasporto');
-    if (cur < target) {
+    if (cur >= 0 && cur < target) {
       ordine.stato = 'In trasporto';
       ordine.timeline = (ordine.timeline || []).concat({
         stato: 'In trasporto',

@@ -57,3 +57,10 @@ test('operatore falls back to compilataDa when no firma', () => {
   applicaPresaInCarico(o, { confermata: true, compilataDa: 'Ufficio Operativo' }, now);
   assert.equal(o.timeline[0].operatore, 'Ufficio Operativo');
 });
+
+test('unknown stato is left unchanged on confirm', () => {
+  const o = { stato: 'Sconosciuto', timeline: [] };
+  applicaPresaInCarico(o, { confermata: true, compilataDa: 'X' }, new Date('2026-06-20T08:00:00'));
+  assert.equal(o.stato, 'Sconosciuto');
+  assert.equal(o.timeline.length, 0);
+});
