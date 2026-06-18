@@ -1,10 +1,16 @@
 {
   "tr_settings": { "operatore": "Mario" },
   "tr_azienda": {
-    "denominazione": "EcoTrasporti Srl",
-    "piva": "01234567890",
-    "albo": { "numero": "MI012345", "categorie": "4, 5", "classi": "D", "scadenza": "2026-06-30", "garanzia": "sì" },
-    "rentri": { "stato": "attivo", "data": "2026-01-15" },
+    "denominazione": "",
+    "piva": "00141480921",
+    "sedeLegale": "viale Monastir 132, 09122 Cagliari",
+    "sedeOperativa": "3a strada Loc. Macchiareddu snc, 09032 Assemini (CA)",
+    "capitaleSociale": "euro 129.250,00 i.v.",
+    "contatti": { "telefono": "(+39) 070 292161", "email": "info@vinciecampagna.it" },
+    "rea": { "numero": "11925", "data": "1946-10-23" },
+    "albo": { "numero": "CA 00181", "categorie": "", "classi": "", "scadenza": "", "garanzia": "" },
+    "autotrasporto": { "alboNazionale": "CA/9000023/W", "ren": "291", "licenzaComunitaria": "00077288" },
+    "rentri": { "stato": "", "data": "" },
     "consulenteADR": { "nominativo": "", "validita": "" }
   },
   "tr_clienti": [
@@ -54,7 +60,14 @@
         { "stato": "Bozza", "ts": "2026-06-15T09:00:00", "operatore": "Mario" },
         { "stato": "Confermato", "ts": "2026-06-15T10:30:00", "operatore": "Mario" },
         { "stato": "In trasporto", "ts": "2026-07-01T08:00:00", "operatore": "Mario" }
-      ]
+      ],
+      "presaInCarico": {
+        "compilataDa": "Mario Rossi", "ruoloCompilatore": "autista",
+        "dataOraRitiro": "2026-07-01T08:05", "esito": "accettato", "motivoEsito": "",
+        "note": "Ritiro regolare.",
+        "righe": [ { "codiceEER": "150110", "qtaEffettiva": "205 kg" }, { "codiceEER": "200301", "qtaEffettiva": "118 kg" } ],
+        "confermata": true, "firmaAutista": "Mario Rossi"
+      }
     },
     {
       "id": "o2", "numero": "OL-0002", "stato": "Concluso", "dataCreazione": "2026-05-20T08:00:00",

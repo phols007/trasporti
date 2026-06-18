@@ -96,6 +96,22 @@ export function showDetail(id) {
   }
   idoneita.append(ih, ip);
 
+  const presa = o.presaInCarico;
+  const presaBox = document.createElement('div');
+  const ph = document.createElement('div'); ph.className = 'section-head'; ph.textContent = 'Presa in carico';
+  const pp = document.createElement('div'); pp.className = 'panel';
+  if (!presa) {
+    pp.innerHTML = '<div class="ord-meta" style="margin:0">Non ancora compilata.</div>';
+  } else {
+    const righe = (presa.righe || []).map((r) => `${esc(r.codiceEER)}: ${esc(r.qtaEffettiva) || '—'}`).join(' · ');
+    pp.innerHTML = `<div><span class="pill pill-${esc(presa.esito)}">${esc(presa.esito)}</span>`
+      + `${presa.motivoEsito ? ' — ' + esc(presa.motivoEsito) : ''}</div>`
+      + `<div class="ord-meta" style="margin:0.4rem 0">${esc((presa.dataOraRitiro || '').replace('T', ' '))} · quantità effettive: ${righe}</div>`
+      + `${presa.note ? `<div>Note: ${esc(presa.note)}</div>` : ''}`
+      + `<div class="ord-meta" style="margin:0.4rem 0 0">Compilata da ${esc(presa.compilataDa)} (${esc(presa.ruoloCompilatore)})${presa.confermata ? ' · confermata' : ' · bozza'}</div>`;
+  }
+  presaBox.append(ph, pp);
+
   const statoBox = document.createElement('div');
   const sh = document.createElement('div'); sh.className = 'section-head'; sh.textContent = "Stato dell'ordine";
   const sp = document.createElement('div'); sp.className = 'panel';
@@ -127,12 +143,14 @@ export function showDetail(id) {
   edit.addEventListener('click', () => showForm(o.id));
   const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Elimina';
   del.addEventListener('click', () => { if (confirm('Eliminare ordine?')) { remove('ordini', o.id); showList(); } });
-  actions.append(edit, del);
+  const presaBtn = document.createElement('button'); presaBtn.className = 'btn'; presaBtn.textContent = 'Presa in carico';
+  presaBtn.addEventListener('click', () => openPresa(o, currentUser, () => showDetail(o.id)));
+  actions.append(edit, del, presaBtn);
   sp.append(actions);
 
   statoBox.append(sh, sp);
 
-  stack.append(sum, righe, idoneita, statoBox);
+  stack.append(sum, righe, idoneita, presaBox, statoBox);
   v.append(titleRow, meta, stack);
 }
 
