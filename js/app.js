@@ -10,6 +10,8 @@ import { seedAdminIfEmpty, SEZIONI_RUOLO, puoVedere } from './auth.js';
 import * as utentiUI from './utenti-ui.js';
 
 const ENTITIES = ['rifiuti', 'trattori', 'rimorchi', 'personale', 'clienti', 'destinatari', 'azienda'];
+const VEICOLI_ENTITIES = ['trattori', 'rimorchi'];
+const ANAGRAFICHE_ENTITIES = ENTITIES.filter((e) => !VEICOLI_ENTITIES.includes(e));
 const ICON_NAME = { rifiuti: 'rifiuti', trattori: 'trattori', rimorchi: 'rimorchi', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
@@ -42,7 +44,9 @@ function buildSidebar() {
 
   if (can('anagrafiche')) {
     const g = document.createElement('div'); g.className = 'nav-group'; g.textContent = 'Anagrafiche'; nav.append(g);
-    for (const e of ENTITIES) nav.append(navItem(SCHEMAS[e].label, svg(ICON_NAME[e]), current === e, () => selectEntity(e)));
+    for (const e of ANAGRAFICHE_ENTITIES) nav.append(navItem(SCHEMAS[e].label, svg(ICON_NAME[e]), current === e, () => selectEntity(e)));
+    const vg = document.createElement('div'); vg.className = 'nav-group'; vg.textContent = 'Veicoli'; nav.append(vg);
+    for (const e of VEICOLI_ENTITIES) nav.append(navItem(SCHEMAS[e].label, svg(ICON_NAME[e]), current === e, () => selectEntity(e)));
   }
   if (can('scadenzario')) {
     const overdue = getScadenze().filter((r) => r.stato !== 'ok').length;
