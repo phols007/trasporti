@@ -18,7 +18,7 @@ export function openPresa(ordine, utente, onDone) {
     esito: prev.esito || 'accettato', motivoEsito: prev.motivoEsito || '',
     note: prev.note || '',
     righe: (ordine.righe || []).map((r, i) => ({ codiceEER: r.codiceEER, qtaEffettiva: (prev.righe && prev.righe[i] && prev.righe[i].qtaEffettiva) || '' })),
-    confermata: false, firmaAutista: prev.firmaAutista || '',
+    confermata: false, firmaAutista: prev.firmaAutista || nome,
   };
 
   const v = view(); v.innerHTML = '';
@@ -75,6 +75,7 @@ export function openPresa(ordine, utente, onDone) {
     const errs = [];
     if (p.esito !== 'accettato' && !p.motivoEsito.trim()) errs.push('Indica il motivo (esito non accettato).');
     if (confermata && !((p.firmaAutista || '').trim())) errs.push('La firma è obbligatoria per confermare.');
+    if (confermata && !conf.checked) errs.push('Spunta "Confermo la presa in carico" per confermare.');
     if (errs.length) { err.hidden = false; err.innerHTML = errs.map((e) => `<div>• ${e}</div>`).join(''); return; }
     p.confermata = confermata;
     applicaPresaInCarico(ordine, p);
