@@ -118,7 +118,7 @@ test('migraVeicoli copies veicoli to trattori once, dropping rimorchio field', (
 
 test('getScadenze skips entities without dates', () => {
   setBackend(memoryBackend());
-  save('veicoli', { targa: 'ZZ000ZZ', scadenze: {} });
+  save('trattori', { targa: 'ZZ000ZZ', scadenze: {} });
   assert.equal(getScadenze(new Date('2026-06-17')).length, 0);
 });
 
