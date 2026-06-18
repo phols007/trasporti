@@ -6,7 +6,7 @@ function days(dateStr, today) {
 }
 
 export function getWarnings(ordine, anagrafiche, today = new Date()) {
-  const { azienda = {}, veicoli = [], personale = [], destinatari = [] } = anagrafiche || {};
+  const { azienda = {}, trattori = [], personale = [], destinatari = [] } = anagrafiche || {};
   const W = [];
   const add = (level, code, msg) => W.push({ level, code, msg });
 
@@ -17,7 +17,7 @@ export function getWarnings(ordine, anagrafiche, today = new Date()) {
   const refTrasp = ordine.dataOraTrasporto ? new Date(String(ordine.dataOraTrasporto).slice(0, 10) + 'T00:00:00') : today;
   const creazRef = ordine.dataCreazione ? refCreaz : today;
 
-  const veicolo = veicoli.find((v) => v.id === ordine.veicoloId);
+  const veicolo = trattori.find((t) => t.id === (ordine.trattoreId || ordine.veicoloId));
   const autista = personale.find((p) => p.id === ordine.autistaId);
   const dest = destinatari.find((d) => d.id === (ordine.destinatario && ordine.destinatario.rifId));
 

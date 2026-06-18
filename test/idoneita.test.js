@@ -10,11 +10,11 @@ test('no warnings for a clean non-hazardous order', () => {
   const ordine = {
     dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20',
     righe: [{ codiceEER: '200301', pericoloso: false }],
-    veicoloId: 'v1', autistaId: 'p1', destinatario: { rifId: 'd1' },
+    trattoreId: 't1', autistaId: 'p1', destinatario: { rifId: 'd1' },
   };
   const anagrafiche = {
     azienda: { albo: { scadenza: '2027-01-01' }, rentri: { stato: 'attivo' }, consulenteADR: { nominativo: 'X' } },
-    veicoli: [{ id: 'v1', categoriaAlbo: '4', geoloc: false, scadenze: { revisione: '2027-01-01' } }],
+    trattori: [{ id: 't1', categoriaAlbo: '4', geoloc: false, scadenze: { revisione: '2027-01-01' } }],
     personale: [{ id: 'p1', nominativo: 'A' }],
     destinatari: [{ id: 'd1', autorizzazioni: '200301 R13' }],
   };
@@ -25,11 +25,11 @@ test('hazardous order surfaces consulente, veicolo categoria, autista ADR', () =
   const ordine = {
     dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20',
     righe: [{ codiceEER: '150110', pericoloso: true }],
-    veicoloId: 'v1', autistaId: 'p1', destinatario: { rifId: 'd1' },
+    trattoreId: 't1', autistaId: 'p1', destinatario: { rifId: 'd1' },
   };
   const anagrafiche = {
     azienda: { albo: { scadenza: '2027-01-01' }, rentri: { stato: 'attivo' } }, // no consulenteADR
-    veicoli: [{ id: 'v1', categoriaAlbo: '4', scadenze: {} }],                   // not cat 5
+    trattori: [{ id: 't1', categoriaAlbo: '4', scadenze: {} }],                   // not cat 5
     personale: [{ id: 'p1', patentinoADR: { presente: false } }],               // no ADR licence
     destinatari: [{ id: 'd1', autorizzazioni: '150110' }],
   };
@@ -48,9 +48,15 @@ test('expired albo is critico, soon-expiring is attenzione', () => {
 });
 
 test('expired vehicle revisione at transport date is critico', () => {
-  const ordine = { dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20', righe: [{ codiceEER: '200301' }], veicoloId: 'v1' };
-  const anagrafiche = { azienda: {}, veicoli: [{ id: 'v1', categoriaAlbo: '4', scadenze: { revisione: '2026-06-10' } }] };
+  const ordine = { dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20', righe: [{ codiceEER: '200301' }], trattoreId: 't1' };
+  const anagrafiche = { azienda: {}, trattori: [{ id: 't1', categoriaAlbo: '4', scadenze: { revisione: '2026-06-10' } }] };
   assert.ok(codes(getWarnings(ordine, anagrafiche, today)).includes('veicolo_scadenza'));
+});
+
+test('legacy ordine.veicoloId still resolves the trattore', () => {
+  const ordine = { dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20', righe: [{ codiceEER: '150110', pericoloso: true }], veicoloId: 't1' };
+  const anagrafiche = { azienda: {}, trattori: [{ id: 't1', categoriaAlbo: '4', scadenze: {} }] };
+  assert.ok(getWarnings(ordine, anagrafiche, today).some((w) => w.code === 'veicolo_categoria'));
 });
 
 test('destinatario without the EER in its authorizations is attenzione', () => {
