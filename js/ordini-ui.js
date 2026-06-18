@@ -14,7 +14,7 @@ const esc = (s) => String(s ?? '');
 const statoClass = (s) => 'pill-' + s.replace(/\s+/g, '-');
 
 function anagrafiche() {
-  return { azienda: getAzienda(), veicoli: list('veicoli'), personale: list('personale'), destinatari: list('destinatari') };
+  return { azienda: getAzienda(), trattori: list('trattori'), personale: list('personale'), destinatari: list('destinatari') };
 }
 
 export function showList(filterAutistaId) {
@@ -56,6 +56,10 @@ export function showDetail(id) {
   titleRow.innerHTML = `<h2># ${esc(o.numero)}</h2><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span>`;
   const meta = document.createElement('div'); meta.className = 'ord-meta';
   meta.textContent = `${esc((o.dataOraTrasporto || '').replace('T', ' '))} · Ritiro: ${esc(o.puntoRitiro)} · Operatore: ${esc((o.timeline?.[o.timeline.length - 1] || {}).operatore)}`;
+  const trId = o.trattoreId || o.veicoloId;
+  const trat = trId ? getById('trattori', trId) : null;
+  const rim = o.rimorchioId ? getById('rimorchi', o.rimorchioId) : null;
+  meta.textContent += ` · Trattore: ${esc(trat ? trat.targa : '—')}${rim ? ' + Rimorchio ' + esc(rim.targa) : ''}`;
 
   const stack = document.createElement('div'); stack.className = 'stack';
 
@@ -195,7 +199,8 @@ export function showForm(id) {
     selectField('Destinatario', o.destinatario.rifId, list('destinatari').map((d) => [d.id, d.denominazione]), (x) => {
       const d = getById('destinatari', x); o.destinatario = { rifId: x, denominazione: d ? d.denominazione : '' };
     }),
-    selectField('Veicolo', o.veicoloId, list('veicoli').map((vv) => [vv.id, vv.targa]), (x) => { o.veicoloId = x; renderWarns(); }),
+    selectField('Trattore', o.trattoreId || o.veicoloId, list('trattori').map((t) => [t.id, t.targa]), (x) => { o.trattoreId = x; renderWarns(); }),
+    selectField('Rimorchio (opzionale)', o.rimorchioId, list('rimorchi').map((r) => [r.id, r.targa]), (x) => { o.rimorchioId = x; }),
     selectField('Autista', o.autistaId, list('personale').map((p) => [p.id, p.nominativo]), (x) => { o.autistaId = x; renderWarns(); }),
     field('Data/ora trasporto', o.dataOraTrasporto, (x) => { o.dataOraTrasporto = x; renderWarns(); }, 'datetime-local'),
     field('Note', o.note, (x) => { o.note = x; }),
@@ -253,7 +258,7 @@ export function showForm(id) {
   const warnBox = document.createElement('div');
   function renderWarns() {
     const probe = { ...o, dataCreazione: o.dataCreazione || new Date().toISOString() };
-    const warns = getWarnings(probe, { azienda: getAzienda(), veicoli: list('veicoli'), personale: list('personale'), destinatari: list('destinatari') });
+    const warns = getWarnings(probe, { azienda: getAzienda(), trattori: list('trattori'), personale: list('personale'), destinatari: list('destinatari') });
     warnBox.innerHTML = '';
     if (!warns.length) { warnBox.innerHTML = '<div class="warn"><span class="dot" style="background:var(--accent)"></span><span>Nessun rilievo.</span></div>'; return; }
     for (const w of warns) { const row = document.createElement('div'); row.className = 'warn'; row.innerHTML = `<span class="dot ${w.level}"></span><span>${esc(w.msg)}</span>`; warnBox.append(row); }

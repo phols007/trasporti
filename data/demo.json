@@ -22,10 +22,14 @@
     { "id": "d1", "denominazione": "EcoSmaltimenti SpA", "piva": "09876543210", "indirizzoImpianto": "Via Impianto 5, Brescia", "autorizzazioni": "150110 R13, 200301 D15, 160601 R4" },
     { "id": "d2", "denominazione": "Recupero Metalli Srl", "piva": "08765432109", "indirizzoImpianto": "Via Acciaio 20, Cremona", "autorizzazioni": "170405 R4, 160601 R4" }
   ],
-  "tr_veicoli": [
-    { "id": "v1", "targa": "AB123CD", "rimorchio": "", "categoriaAlbo": "5", "tipiRifiutoTrasportabili": "pericolosi e non", "geoloc": false, "dotazioneADR": true, "portata": "35 q", "volume": "20 mc", "scadenze": { "revisione": "2026-09-01", "assicurazione": "2026-12-31", "bollo": "2027-01-31", "adr": "2026-07-10" } },
-    { "id": "v2", "targa": "FG456HJ", "rimorchio": "", "categoriaAlbo": "4", "tipiRifiutoTrasportabili": "non pericolosi", "geoloc": false, "dotazioneADR": false, "portata": "20 q", "volume": "12 mc", "scadenze": { "revisione": "2026-06-25", "assicurazione": "2026-11-15", "bollo": "2026-10-01", "adr": "" } },
-    { "id": "v3", "targa": "KL789MN", "rimorchio": "RM012AB", "categoriaAlbo": "5", "tipiRifiutoTrasportabili": "pericolosi", "geoloc": true, "dotazioneADR": true, "portata": "80 q", "volume": "40 mc", "scadenze": { "revisione": "2027-03-01", "assicurazione": "2027-02-01", "bollo": "2027-04-01", "adr": "2027-01-15" } }
+  "tr_trattori": [
+    { "id": "v1", "targa": "AB123CD", "categoriaAlbo": "5", "tipiRifiutoTrasportabili": "pericolosi e non", "geoloc": false, "dotazioneADR": true, "portata": "35 q", "volume": "20 mc", "scadenze": { "revisione": "2026-09-01", "assicurazione": "2026-12-31", "bollo": "2027-01-31", "adr": "2026-07-10" } },
+    { "id": "v2", "targa": "FG456HJ", "categoriaAlbo": "4", "tipiRifiutoTrasportabili": "non pericolosi", "geoloc": false, "dotazioneADR": false, "portata": "20 q", "volume": "12 mc", "scadenze": { "revisione": "2026-06-25", "assicurazione": "2026-11-15", "bollo": "2026-10-01", "adr": "" } },
+    { "id": "v3", "targa": "KL789MN", "categoriaAlbo": "5", "tipiRifiutoTrasportabili": "pericolosi", "geoloc": true, "dotazioneADR": true, "portata": "80 q", "volume": "40 mc", "scadenze": { "revisione": "2027-03-01", "assicurazione": "2027-02-01", "bollo": "2027-04-01", "adr": "2027-01-15" } }
+  ],
+  "tr_rimorchi": [
+    { "id": "rim1", "targa": "RM012AB", "tipo": "cassone scarrabile", "portata": "60 q", "volume": "30 mc", "dotazioneADR": false, "scadenze": { "revisione": "2026-06-28", "assicurazione": "2026-12-31", "bollo": "2027-02-01" } },
+    { "id": "rim2", "targa": "RM345CD", "tipo": "cisterna", "portata": "90 q", "volume": "45 mc", "dotazioneADR": true, "scadenze": { "revisione": "2027-01-10", "assicurazione": "2027-01-10", "bollo": "2027-03-01" } }
   ],
   "tr_personale": [
     { "id": "p1", "nominativo": "Mario Rossi", "ruolo": "autista", "patentinoADR": { "presente": true, "scadenza": "2026-07-05", "specializzazioni": "cisterne" }, "abilitazioneRT": { "categorie": "", "validita": "" }, "formazione": "base ADR" },
@@ -50,7 +54,7 @@
       "puntoRitiro": "Via Esempio 12, Milano",
       "cliente": { "rifId": "c1", "denominazione": "Officina Rossi Srl", "unitaLocale": "Milano" },
       "destinatario": { "rifId": "d1", "denominazione": "EcoSmaltimenti SpA" },
-      "veicoloId": "v1", "autistaId": "p1", "dataOraTrasporto": "2026-07-01T08:00",
+      "trattoreId": "v1", "rimorchioId": "rim1", "autistaId": "p1", "dataOraTrasporto": "2026-07-01T08:00",
       "note": "Ritiro mattutino, accesso da retro.",
       "righe": [
         { "source": "anagrafica", "rifiutoId": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "3509", "classe": "9" }, "qtaStimata": "200 kg", "colli": "4", "imballaggio": "fusti" },
@@ -74,7 +78,7 @@
       "puntoRitiro": "Piazza Mercato 3, Bergamo",
       "cliente": { "rifId": "c3", "denominazione": "Supermercato Centro", "unitaLocale": "Bergamo" },
       "destinatario": { "rifId": "d1", "denominazione": "EcoSmaltimenti SpA" },
-      "veicoloId": "v2", "autistaId": "p2", "dataOraTrasporto": "2026-05-22T07:00",
+      "trattoreId": "v2", "autistaId": "p2", "dataOraTrasporto": "2026-05-22T07:00",
       "note": "",
       "righe": [
         { "source": "anagrafica", "rifiutoId": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "300 kg", "colli": "6", "imballaggio": "cassoni" }
@@ -91,7 +95,7 @@
       "puntoRitiro": "Via Officine 8, Monza",
       "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi", "unitaLocale": "Monza" },
       "destinatario": { "rifId": "d2", "denominazione": "Recupero Metalli Srl" },
-      "veicoloId": "v3", "autistaId": "p3", "dataOraTrasporto": "2026-07-03T09:30",
+      "trattoreId": "v3", "autistaId": "p3", "dataOraTrasporto": "2026-07-03T09:30",
       "note": "Carico batterie esauste, usare DPI.",
       "righe": [
         { "source": "anagrafica", "rifiutoId": "r3", "codiceEER": "160601", "descrizione": "Batterie al piombo", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "2794", "classe": "8" }, "qtaStimata": "150 kg", "colli": "3", "imballaggio": "bancale ADR" }
@@ -106,7 +110,7 @@
       "puntoRitiro": "Via Officine 8, Monza",
       "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi", "unitaLocale": "Monza" },
       "destinatario": { "rifId": "d2", "denominazione": "Recupero Metalli Srl" },
-      "veicoloId": "v2", "autistaId": "p2", "dataOraTrasporto": "2026-07-05T10:00",
+      "trattoreId": "v2", "autistaId": "p2", "dataOraTrasporto": "2026-07-05T10:00",
       "note": "",
       "righe": [
         { "source": "anagrafica", "rifiutoId": "r4", "codiceEER": "170405", "descrizione": "Ferro e acciaio", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "500 kg", "colli": "1", "imballaggio": "sfuso" }
