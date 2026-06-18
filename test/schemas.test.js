@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SCHEMAS } from '../js/schemas.js';
 
 test('every list entity schema has label, listColumns, and fields', () => {
-  for (const name of ['rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari', 'azienda']) {
+  for (const name of ['rifiuti', 'trattori', 'rimorchi', 'personale', 'clienti', 'destinatari', 'azienda']) {
     const s = SCHEMAS[name];
     assert.ok(s, `missing schema ${name}`);
     assert.equal(typeof s.label, 'string');
@@ -15,10 +15,17 @@ test('rifiuti uses an eer field type', () => {
   assert.ok(SCHEMAS.rifiuti.fields.some((f) => f.type === 'eer'));
 });
 
-test('veicoli groups its scadenze as date fields', () => {
-  const group = SCHEMAS.veicoli.fields.find((f) => f.key === 'scadenze' && f.type === 'group');
+test('trattori groups its scadenze as date fields', () => {
+  const group = SCHEMAS.trattori.fields.find((f) => f.key === 'scadenze' && f.type === 'group');
   assert.ok(group);
   assert.ok(group.fields.every((f) => f.type === 'date'));
+});
+
+test('trattori has categoriaAlbo and scadenze group; rimorchi has tipo', () => {
+  assert.ok(SCHEMAS.trattori.fields.find((f) => f.key === 'categoriaAlbo'));
+  assert.ok(SCHEMAS.trattori.fields.find((f) => f.key === 'scadenze' && f.type === 'group'));
+  assert.equal(SCHEMAS.trattori.fields.find((f) => f.key === 'rimorchio'), undefined);
+  assert.ok(SCHEMAS.rimorchi.fields.find((f) => f.key === 'tipo' && f.type === 'select'));
 });
 
 test('rifiuti HP is multiselect and key fields are required', () => {

@@ -46,12 +46,11 @@ export const SCHEMAS = {
       ] },
     ],
   },
-  veicoli: {
-    label: 'Veicoli',
+  trattori: {
+    label: 'Trattori',
     listColumns: ['targa', 'categoriaAlbo', 'portata'],
     fields: [
       { key: 'targa', label: 'Targa', type: 'text' },
-      { key: 'rimorchio', label: 'Targa rimorchio', type: 'text' },
       { key: 'categoriaAlbo', label: 'Categoria Albo', type: 'select',
         options: ['1', '2-bis', '4', '5', '6'] },
       { key: 'tipiRifiutoTrasportabili', label: 'Tipi rifiuto trasportabili', type: 'text' },
@@ -64,6 +63,23 @@ export const SCHEMAS = {
         { key: 'assicurazione', label: 'Assicurazione', type: 'date' },
         { key: 'bollo', label: 'Bollo', type: 'date' },
         { key: 'adr', label: 'ADR', type: 'date' },
+      ] },
+    ],
+  },
+  rimorchi: {
+    label: 'Rimorchi',
+    listColumns: ['targa', 'tipo', 'portata'],
+    fields: [
+      { key: 'targa', label: 'Targa', type: 'text' },
+      { key: 'tipo', label: 'Tipo', type: 'select',
+        options: ['cassone scarrabile', 'cisterna', 'centinato', 'pianale', 'ribaltabile'] },
+      { key: 'portata', label: 'Portata', type: 'text' },
+      { key: 'volume', label: 'Volume', type: 'text' },
+      { key: 'dotazioneADR', label: 'Dotazione ADR', type: 'checkbox' },
+      { key: 'scadenze', label: 'Scadenze', type: 'group', fields: [
+        { key: 'revisione', label: 'Revisione', type: 'date' },
+        { key: 'assicurazione', label: 'Assicurazione', type: 'date' },
+        { key: 'bollo', label: 'Bollo', type: 'date' },
       ] },
     ],
   },
@@ -113,12 +129,28 @@ export const SCHEMAS = {
     fields: [
       { key: 'denominazione', label: 'Denominazione', type: 'text' },
       { key: 'piva', label: 'P.IVA', type: 'text' },
-      { key: 'albo', label: 'Albo Gestori', type: 'group', fields: [
+      { key: 'sedeLegale', label: 'Sede legale', type: 'text' },
+      { key: 'sedeOperativa', label: 'Sede operativa', type: 'text' },
+      { key: 'capitaleSociale', label: 'Capitale sociale', type: 'text' },
+      { key: 'contatti', label: 'Contatti', type: 'group', fields: [
+        { key: 'telefono', label: 'Telefono', type: 'text' },
+        { key: 'email', label: 'Email', type: 'text' },
+      ] },
+      { key: 'rea', label: 'CCIAA / REA', type: 'group', fields: [
+        { key: 'numero', label: 'Numero REA', type: 'text' },
+        { key: 'data', label: 'Data iscrizione', type: 'date' },
+      ] },
+      { key: 'albo', label: 'Albo Gestori Ambientali (ANGA)', type: 'group', fields: [
         { key: 'numero', label: 'Numero', type: 'text' },
         { key: 'categorie', label: 'Categorie', type: 'text' },
         { key: 'classi', label: 'Classi', type: 'text' },
         { key: 'scadenza', label: 'Scadenza', type: 'date' },
         { key: 'garanzia', label: 'Garanzia finanziaria', type: 'text' },
+      ] },
+      { key: 'autotrasporto', label: 'Autotrasporto merci', type: 'group', fields: [
+        { key: 'alboNazionale', label: 'Albo Naz. Autotrasportatori', type: 'text' },
+        { key: 'ren', label: 'REN', type: 'text' },
+        { key: 'licenzaComunitaria', label: 'Licenza Comunitaria', type: 'text' },
       ] },
       { key: 'rentri', label: 'RENTRI', type: 'group', fields: [
         { key: 'stato', label: 'Stato', type: 'text' },
