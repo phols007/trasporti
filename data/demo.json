@@ -32,6 +32,12 @@
     { "id": "r3", "codiceEER": "160601", "descrizione": "Batterie al piombo", "pericoloso": true, "hp": ["HP8 - Corrosivo"], "statoFisico": "solido", "operazioneRD": "R4 - Riciclo metalli e composti", "adr": { "un": "2794", "classe": "8 - Materie corrosive", "gruppoImballaggio": "II - Pericolo medio", "esente11336": false } },
     { "id": "r4", "codiceEER": "170405", "descrizione": "Ferro e acciaio", "pericoloso": false, "statoFisico": "solido", "operazioneRD": "R4 - Riciclo metalli e composti", "adr": {} }
   ],
+  "tr_utenti": [
+    { "id": "u-admin", "username": "admin", "password": "admin", "ruolo": "admin", "nome": "Amministratore" },
+    { "id": "u-ufficio", "username": "ufficio", "password": "ufficio", "ruolo": "ufficio", "nome": "Ufficio Operativo" },
+    { "id": "u-mario", "username": "mario", "password": "mario", "ruolo": "autista", "nome": "Mario Rossi", "autistaId": "p1" },
+    { "id": "u-luca", "username": "luca", "password": "luca", "ruolo": "autista", "nome": "Luca Bianchi", "autistaId": "p2" }
+  ],
   "tr_ordini": [
     {
       "id": "o1", "numero": "OL-0001", "stato": "In trasporto", "dataCreazione": "2026-06-15T09:00:00",

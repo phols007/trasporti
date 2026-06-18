@@ -13,9 +13,9 @@ function anagrafiche() {
   return { azienda: getAzienda(), veicoli: list('veicoli'), personale: list('personale'), destinatari: list('destinatari') };
 }
 
-export function showList() {
-  crumb().innerHTML = 'Ordini / <b>Elenco</b>';
-  const ordini = list('ordini');
+export function showList(filterAutistaId) {
+  crumb().innerHTML = filterAutistaId ? 'Autista / <b>I miei ordini</b>' : 'Ordini / <b>Elenco</b>';
+  const ordini = list('ordini').filter((o) => !filterAutistaId || o.autistaId === filterAutistaId);
   const head = document.createElement('div'); head.className = 'section-head'; head.textContent = 'Ordini';
   const nuovo = document.createElement('button'); nuovo.className = 'btn btn-primary'; nuovo.textContent = '+ Nuovo ordine';
   nuovo.addEventListener('click', () => showForm(null));

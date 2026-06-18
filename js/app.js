@@ -72,7 +72,7 @@ function selectEntity(e) {
 function selectScadenzario() { current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
 function selectOrdini() { current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
 function selectUtenti() { current = 'utenti'; buildSidebar(); utentiUI.showUtenti(); }
-function selectMieiOrdini() { current = 'mieiordini'; buildSidebar(); selectOrdini(); }
+function selectMieiOrdini() { current = 'mieiordini'; buildSidebar(); ordiniUI.showList(activeUser && activeUser.autistaId); }
 
 function renderList(entity) {
   const schema = SCHEMAS[entity];
