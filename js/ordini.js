@@ -27,3 +27,20 @@ export function summary(ordine) {
   const colli = righe.reduce((s, r) => s + (Number(r.colli) || 0), 0);
   return { tipologie: righe.length, colli };
 }
+
+export function applicaPresaInCarico(ordine, presa, now = new Date()) {
+  ordine.presaInCarico = presa;
+  if (presa && presa.confermata) {
+    const cur = STATI.indexOf(ordine.stato);
+    const target = STATI.indexOf('In trasporto');
+    if (cur < target) {
+      ordine.stato = 'In trasporto';
+      ordine.timeline = (ordine.timeline || []).concat({
+        stato: 'In trasporto',
+        ts: now.toISOString(),
+        operatore: presa.firmaAutista || presa.compilataDa,
+      });
+    }
+  }
+  return ordine;
+}
