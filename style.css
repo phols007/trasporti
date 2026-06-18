@@ -103,3 +103,14 @@ form input[type="text"], form input[type="date"], form input[type="datetime-loca
 .ms-opt input { width: auto; }
 .form-errors { background: var(--rosso-bg); color: var(--rosso); border-radius: 10px; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-size: 0.9rem; }
 input:disabled { background: var(--panel); color: var(--muted); }
+.login-overlay { position: fixed; inset: 0; display: grid; place-items: center; background: var(--panel); z-index: 100; }
+.login-box { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 2rem; width: 22rem; max-width: 90vw; box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+.login-box h1 { font-size: 1.2rem; margin: 0 0 1.2rem; }
+.login-box label { display: block; margin: 0.6rem 0; }
+.login-box label span { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.2rem; }
+.login-box input { width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.login-box button { width: 100%; margin-top: 1rem; }
+.login-err { color: var(--rosso); font-size: 0.9rem; margin-top: 0.4rem; }
+.userbar { position: relative; }
+.user-menu { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; display: flex; flex-direction: column; gap: 0.25rem; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0.35rem; box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
+.user-menu .btn { text-align: left; }

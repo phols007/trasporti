@@ -1,10 +1,12 @@
 // js/app.js
 import { SCHEMAS } from './schemas.js';
-import { list, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze, getSettings, saveSettings } from './store.js';
+import { list, getById, save, remove, getAzienda, saveAzienda, exportAll, importAll, getScadenze, getSettings, saveSettings, getSession, saveSession, clearSession } from './store.js';
 import { loadCatalog, search } from './eer.js';
 import { svg } from './icons.js';
 import * as ordiniUI from './ordini-ui.js';
 import { validate } from './validate.js';
+import * as loginUI from './login-ui.js';
+import { seedAdminIfEmpty, SEZIONI_RUOLO, puoVedere } from './auth.js';
 
 const ENTITIES = ['rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari', 'azienda'];
 const ICON_NAME = { rifiuti: 'rifiuti', veicoli: 'veicoli', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
@@ -12,6 +14,7 @@ const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 const breadcrumb = document.getElementById('breadcrumb');
 let current = 'rifiuti';
+let activeUser = null;
 
 function btn(label, onClick, enabled = true) {
   const b = document.createElement('button');
@@ -272,21 +275,66 @@ async function seedIfEmpty() {
   } catch (e) { console.warn('dati demo non caricati', e); }
 }
 
+function seedUsers() {
+  if (list('utenti').length === 0) {
+    for (const u of seedAdminIfEmpty([])) save('utenti', u);
+  }
+}
+
+function currentUser() {
+  const s = getSession();
+  return s.utenteId ? getById('utenti', s.utenteId) : null;
+}
+
+function goToSection(sez) {
+  if (sez === 'scadenzario') return selectScadenzario();
+  if (sez === 'ordini') return selectOrdini();
+  if (sez === 'utenti') return selectEntity('rifiuti'); // replaced in Task 5
+  if (sez === 'mieiordini') return selectOrdini();       // replaced in Task 6
+  return selectEntity('rifiuti');
+}
+
+function setupUserCard() {
+  const card = document.querySelector('.userbar');
+  if (!card) return;
+  card.innerHTML = `<div class="avatar">${(activeUser.nome || '?')[0].toUpperCase()}</div>`
+    + `<div><strong>${activeUser.nome || ''}</strong><small>${activeUser.ruolo}</small></div>`;
+  card.style.cursor = 'pointer';
+  card.title = 'Cambia utente';
+  card.onclick = () => {
+    document.getElementById('user-menu')?.remove();
+    const menu = document.createElement('div'); menu.id = 'user-menu'; menu.className = 'user-menu';
+    const sw = document.createElement('button'); sw.className = 'btn'; sw.textContent = 'Cambia utente'; sw.onclick = logout;
+    const out = document.createElement('button'); out.className = 'btn'; out.textContent = 'Esci'; out.onclick = logout;
+    menu.append(sw, out);
+    card.append(menu);
+    const close = (e) => { if (!menu.contains(e.target) && e.target !== card) { menu.remove(); document.removeEventListener('click', close); } };
+    setTimeout(() => document.addEventListener('click', close), 0);
+  };
+}
+
+function startApp(user) {
+  activeUser = user;
+  saveSettings({ ...getSettings(), operatore: user.nome });
+  setupUserCard();
+  const first = (SEZIONI_RUOLO[user.ruolo] || ['anagrafiche'])[0];
+  goToSection(first);
+  if (user.username === 'admin' && user.password === 'admin') {
+    setTimeout(() => alert('Stai usando le credenziali di default (admin/admin). Cambia la password nella sezione Utenti.'), 300);
+  }
+}
+
+function onLogin(user) { saveSession({ utenteId: user.id }); startApp(user); }
+
+function logout() { clearSession(); activeUser = null; loginUI.showLogin(onLogin); }
+
 async function bootstrap() {
   try { await loadCatalog(); } catch (e) { console.warn('catalogo EER non caricato', e); }
-  await seedIfEmpty();
-  selectEntity('rifiuti'); // builds sidebar, breadcrumb, and first view
-  const userbar = document.querySelector('.userbar');
-  if (userbar) {
-    const nameEl = userbar.querySelector('strong');
-    nameEl.textContent = getSettings().operatore || 'Operatore';
-    userbar.style.cursor = 'pointer';
-    userbar.title = 'Imposta nome operatore';
-    userbar.addEventListener('click', () => {
-      const v = prompt('Nome operatore (usato nello storico ordini):', getSettings().operatore || '');
-      if (v !== null) { saveSettings({ ...getSettings(), operatore: v }); nameEl.textContent = v || 'Operatore'; }
-    });
-  }
+  seedIfEmpty();
+  seedUsers();
+  const u = currentUser();
+  if (!u) { loginUI.showLogin(onLogin); return; }
+  startApp(u);
 }
 
 bootstrap();
