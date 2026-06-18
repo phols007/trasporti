@@ -1,6 +1,8 @@
 export const KEYS = {
   rifiuti: 'tr_rifiuti',
   veicoli: 'tr_veicoli',
+  trattori: 'tr_trattori',
+  rimorchi: 'tr_rimorchi',
   personale: 'tr_personale',
   clienti: 'tr_clienti',
   destinatari: 'tr_destinatari',
@@ -121,12 +123,18 @@ export function getScadenze(today = new Date()) {
     rows.push({ tipo, entita, documento, scadenza, giorni, stato: statoOf(giorni) });
   };
 
-  for (const v of list('veicoli')) {
-    const s = v.scadenze || {};
-    push('Veicolo', v.targa, 'Revisione', s.revisione);
-    push('Veicolo', v.targa, 'Assicurazione', s.assicurazione);
-    push('Veicolo', v.targa, 'Bollo', s.bollo);
-    push('Veicolo', v.targa, 'ADR', s.adr);
+  for (const t of list('trattori')) {
+    const s = t.scadenze || {};
+    push('Trattore', t.targa, 'Revisione', s.revisione);
+    push('Trattore', t.targa, 'Assicurazione', s.assicurazione);
+    push('Trattore', t.targa, 'Bollo', s.bollo);
+    push('Trattore', t.targa, 'ADR', s.adr);
+  }
+  for (const r of list('rimorchi')) {
+    const s = r.scadenze || {};
+    push('Rimorchio', r.targa, 'Revisione', s.revisione);
+    push('Rimorchio', r.targa, 'Assicurazione', s.assicurazione);
+    push('Rimorchio', r.targa, 'Bollo', s.bollo);
   }
   for (const p of list('personale')) {
     if (p.patentinoADR) push('Personale', p.nominativo, 'Patentino ADR', p.patentinoADR.scadenza);
@@ -137,4 +145,13 @@ export function getScadenze(today = new Date()) {
   if (az.consulenteADR) push('Azienda', az.denominazione || '', 'Consulente ADR', az.consulenteADR.validita);
 
   return rows.sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+}
+
+export function migraVeicoli() {
+  if (list('trattori').length === 0) {
+    const v = list('veicoli');
+    if (v.length) {
+      write(KEYS.trattori, v.map(({ rimorchio, ...rest }) => rest));
+    }
+  }
 }

@@ -74,11 +74,11 @@ test('importAll round-trips an exported dump', () => {
   assert.equal(list('clienti')[0].denominazione, 'A');
 });
 
-import { getScadenze } from '../js/store.js';
+import { getScadenze, migraVeicoli } from '../js/store.js';
 
 test('getScadenze classifies and sorts expiries', () => {
   setBackend(memoryBackend());
-  save('veicoli', { targa: 'AB123CD', scadenze: { revisione: '2026-07-01', assicurazione: '2026-01-01' } });
+  save('trattori', { targa: 'AB123CD', scadenze: { revisione: '2026-07-01', assicurazione: '2026-01-01' } });
   save('personale', { nominativo: 'Mario Rossi', patentinoADR: { scadenza: '2026-06-20' } });
   const today = new Date('2026-06-17T12:00:00');
   const rows = getScadenze(today);
@@ -92,6 +92,28 @@ test('getScadenze classifies and sorts expiries', () => {
   // revisione 2026-07-01 is 14 days away → in_scadenza
   const rev = rows.find((r) => r.documento === 'Revisione');
   assert.equal(rev.stato, 'in_scadenza');
+});
+
+test('getScadenze includes rimorchi (no ADR row)', () => {
+  setBackend(memoryBackend());
+  save('rimorchi', { targa: 'RM01', scadenze: { revisione: '2026-06-20', bollo: '2026-07-01' } });
+  const rows = getScadenze(new Date('2026-06-17'));
+  assert.ok(rows.some((r) => r.tipo === 'Rimorchio' && r.documento === 'Revisione'));
+  assert.equal(rows.some((r) => r.tipo === 'Rimorchio' && r.documento === 'ADR'), false);
+});
+
+test('migraVeicoli copies veicoli to trattori once, dropping rimorchio field', () => {
+  setBackend(memoryBackend());
+  save('veicoli', { id: 'v1', targa: 'AB123CD', rimorchio: 'OLD', categoriaAlbo: '5', scadenze: {} });
+  migraVeicoli();
+  const t = list('trattori');
+  assert.equal(t.length, 1);
+  assert.equal(t[0].targa, 'AB123CD');
+  assert.equal('rimorchio' in t[0], false);
+  // idempotent: a second run does not duplicate or overwrite
+  save('trattori', { targa: 'NEW' });
+  migraVeicoli();
+  assert.equal(list('trattori').length, 2);
 });
 
 test('getScadenze skips entities without dates', () => {
