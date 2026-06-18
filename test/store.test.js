@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setBackend, KEYS, getSettings, saveSettings } from '../js/store.js';
+import { setBackend, KEYS, getSettings, saveSettings, getSession, saveSession, clearSession } from '../js/store.js';
 
 function memoryBackend() {
   const store = {};
@@ -120,4 +120,20 @@ test('settings is a single object', () => {
   assert.deepEqual(getSettings(), {});
   saveSettings({ operatore: 'Mario' });
   assert.equal(getSettings().operatore, 'Mario');
+});
+
+test('utenti uses generic CRUD', () => {
+  setBackend(memoryBackend());
+  const u = save('utenti', { username: 'a', ruolo: 'admin' });
+  assert.equal(list('utenti')[0].username, 'a');
+  assert.equal(getById('utenti', u.id).ruolo, 'admin');
+});
+
+test('session save/get/clear', () => {
+  setBackend(memoryBackend());
+  assert.deepEqual(getSession(), {});
+  saveSession({ utenteId: 'u1' });
+  assert.equal(getSession().utenteId, 'u1');
+  clearSession();
+  assert.deepEqual(getSession(), {});
 });

@@ -7,6 +7,8 @@ export const KEYS = {
   azienda: 'tr_azienda',
   ordini: 'tr_ordini',
   settings: 'tr_settings',
+  utenti: 'tr_utenti',
+  session: 'tr_session',
 };
 
 let backend = (typeof localStorage !== 'undefined') ? localStorage : null;
@@ -69,6 +71,19 @@ export function getSettings() {
 export function saveSettings(obj) {
   write(KEYS.settings, obj);
   return obj;
+}
+
+export function getSession() {
+  return read(KEYS.session) || {};
+}
+
+export function saveSession(obj) {
+  write(KEYS.session, obj);
+  return obj;
+}
+
+export function clearSession() {
+  backend.removeItem(KEYS.session);
 }
 
 export function exportAll() {
