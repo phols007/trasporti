@@ -281,7 +281,7 @@ function renderDetail(entity, record) {
 
 
 async function seedIfEmpty() {
-  const vuoto = ['ordini', 'rifiuti', 'veicoli', 'personale', 'clienti', 'destinatari'].every((e) => list(e).length === 0)
+  const vuoto = ['ordini', 'rifiuti', 'trattori', 'rimorchi', 'personale', 'clienti', 'destinatari'].every((e) => list(e).length === 0)
     && !getAzienda().denominazione;
   if (!vuoto) return;
   try {
