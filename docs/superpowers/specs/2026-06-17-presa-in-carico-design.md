@@ -1,16 +1,16 @@
 # Presa in Carico Autista (Modulo D2) — Design
 
-> Spec di design. Data: 2026-06-17. L'autista (o, in fallback, l'ufficio) compila la presa in carico della merce al ritiro; interagisce con l'ordine di lavoro (Modulo #2) e il suo stato. Login/account (D1) rinviati: qui si usa un selettore autista.
+> Spec di design. Data: 2026-06-17 (rivista 2026-06-18 per integrare D1/login). L'autista (o, in fallback, l'ufficio) compila la presa in carico della merce al ritiro; interagisce con l'ordine di lavoro (Modulo #2) e il suo stato. **D1 (login/ruoli) è implementato**: l'autista è identificato dal login, non da un selettore.
 
 ## 1. Scope e decisioni
 
-- Nuova sezione di menu **Autisti**, separata da Anagrafiche. Mostra gli ordini dell'autista selezionato, filtrabili per stato.
-- L'autista è scelto con un **selettore "Sei: [autista]"** (lista Personale con ruolo *autista*); memorizzato in `settings.autistaCorrente`. (Gli account/login arriveranno con D1.)
-- L'autista, sull'ordine, compila la **presa in carico**: quantità effettive per riga, data/ora ed esito del ritiro, note, conferma con firma. Alla conferma l'ordine passa a **In trasporto** con evento in timeline.
-- **Fallback ufficio**: dal dettaglio ordine (sezione Ordini) lo stesso form è apribile dall'amministrazione (`ruoloCompilatore='ufficio'`).
+- L'autista loggato (ruolo `autista`) compila la presa in carico dalla sezione **I miei ordini** (già introdotta da D1): apre uno dei suoi ordini → form presa in carico.
+- L'autista è identificato dall'utente loggato: `activeUser.autistaId` (id Personale) e `activeUser.nome`. Nessun selettore "Sei:".
+- L'autista compila: quantità effettive per riga, data/ora ed esito del ritiro, note, conferma con firma. Alla conferma l'ordine passa a **In trasporto** con evento in timeline (operatore = nome utente loggato).
+- **Fallback ufficio**: dal dettaglio ordine (sezione Ordini, ruoli admin/ufficio) lo stesso form è apribile (`ruoloCompilatore='ufficio'`, `compilataDa = activeUser.nome`).
 - L'app è già interamente offline (localStorage); nessuna rete richiesta.
 
-Fuori scope: account/login/ruoli (D1), generazione FIR (Modulo #3), multi-tappa (B — quando arriverà, la presa in carico diventerà per tappa).
+Fuori scope: generazione FIR (Modulo #3), multi-tappa (B — quando arriverà, la presa in carico diventerà per tappa).
 
 ## 2. Dato presa in carico (dentro l'ordine)
 
@@ -30,20 +30,18 @@ ordine.presaInCarico = {
 
 La presa in carico è salvata **dentro** il record ordine (`save('ordini', o)`); nessuna nuova key di storage.
 
-## 3. Sezione Autisti
+## 3. Accesso autista (sezione "I miei ordini")
 
-- Gruppo nav **Autisti** in sidebar (icona dedicata), separato da Anagrafiche/Ordini.
-- In cima: selettore **"Sei:"** popolato da `list('personale').filter(p => p.ruolo === 'autista')`. La scelta è salvata in `settings.autistaCorrente` (id personale) e ripristinata all'avvio.
-- Sotto: tabella ordini con `autistaId === settings.autistaCorrente`, colonne Numero · Cliente · Data trasporto · Stato (pill) · Presa in carico (✓ se `confermata`). Filtro per stato (Tutti / Confermato / In trasporto / Concluso).
-- Click su un ordine → **vista Presa in carico** (form, §4).
-- Se nessun autista selezionato: messaggio "Seleziona l'autista".
+- L'autista usa la sezione **I miei ordini** già esistente (D1), che mostra `list('ordini').filter(o => o.autistaId === activeUser.autistaId)`.
+- La lista aggiunge una colonna **Presa in carico** (✓ se `presaInCarico.confermata`). Click su un ordine → **vista Presa in carico** (form, §4).
+- Nessun selettore autista (l'identità viene dal login). Nessuna nuova voce di menu: la sezione è quella di D1.
 
 ## 4. Form presa in carico
 
-Riusabile (modulo `presa-ui.js`), aperto dalla sezione Autisti e dal dettaglio ordine.
+Riusabile (modulo `presa-ui.js`), aperto da **I miei ordini** (autista) e dal **dettaglio ordine** (ufficio).
 
 Campi:
-- **Compilata da** / ruolo: precompilato (autista selezionato → ruolo autista; da ufficio → operatore corrente, ruolo ufficio). Read-only.
+- **Compilata da** / ruolo: precompilato dall'utente loggato (`activeUser.nome` + `activeUser.ruolo`: autista o ufficio/admin → `ruoloCompilatore` 'autista' o 'ufficio'). Read-only.
 - **Data/ora ritiro**: datetime, default ora corrente.
 - **Esito**: select `accettato | parziale | rifiutato`.
 - **Motivo**: testo, mostrato/obbligatorio se esito ≠ accettato.
@@ -59,7 +57,7 @@ Logica pura testabile in `ordini.js`: `applicaPresaInCarico(ordine, presa) → o
 
 ## 5. Fallback ufficio + visualizzazione (dettaglio ordine)
 
-- Nel **dettaglio ordine** (`ordini-ui.js`): bottone **"Presa in carico"** che apre il form (ruoloCompilatore='ufficio', compilataDa = `getSettings().operatore`).
+- Nel **dettaglio ordine** (`ordini-ui.js`): bottone **"Presa in carico"** che apre il form (ruoloCompilatore='ufficio', compilataDa = utente loggato).
 - Pannello **"Presa in carico"** (se presente): esito (pill colorata: accettato verde, parziale giallo, rifiutato rosso), data/ora, righe con qtà effettiva vs stimata, note, e "compilata da X (autista/ufficio)".
 
 ## 6. Architettura
@@ -67,13 +65,12 @@ Logica pura testabile in `ordini.js`: `applicaPresaInCarico(ordine, presa) → o
 ```
 js/
 ├── ordini.js       # MODIFY — applicaPresaInCarico(ordine, presa) (puro, testato)
-├── presa-ui.js     # NEW — form presa in carico (riusato da Autisti e da dettaglio ordine)
-├── autisti-ui.js   # NEW — sezione Autisti (selettore + lista ordini)
-├── ordini-ui.js    # MODIFY — bottone "Presa in carico" + pannello presa nel dettaglio
-└── app.js          # MODIFY — gruppo nav Autisti + selectAutisti delega
+├── presa-ui.js     # NEW — form presa in carico (riusato da I miei ordini e dal dettaglio ordine)
+├── ordini-ui.js    # MODIFY — colonna/click presa in "I miei ordini"; bottone + pannello presa nel dettaglio
+└── app.js          # MODIFY — espone l'utente loggato a presa-ui (compilataDa/ruolo); apertura form presa
 ```
 
-`store`: usa `getSettings/saveSettings` per `autistaCorrente`. La presa è dentro l'ordine.
+La presa è salvata dentro l'ordine. L'identità (`compilataDa`, `ruoloCompilatore`) viene dall'utente loggato (D1), non da settings.
 
 ## 7. Demo
 
@@ -82,10 +79,10 @@ js/
 ## 8. Criteri di completamento
 
 - [ ] `applicaPresaInCarico` puro e testato (conferma→stato In trasporto + timeline; idempotente; bozza non cambia stato).
-- [ ] Sezione Autisti: selettore autista persistito, lista ordini filtrata per autista + stato, colonna presa in carico.
-- [ ] Form presa in carico: righe con qtà effettiva, esito+motivo, note, conferma+firma; salva bozza e conferma.
-- [ ] Conferma porta l'ordine a "In trasporto" con evento timeline.
+- [ ] "I miei ordini" (autista): colonna Presa in carico; click ordine → form presa.
+- [ ] Form presa in carico: compilatore da login, righe con qtà effettiva, esito+motivo, note, conferma+firma; salva bozza e conferma.
+- [ ] Conferma porta l'ordine a "In trasporto" con evento timeline (operatore = utente loggato).
 - [ ] Fallback ufficio dal dettaglio ordine apre lo stesso form (ruolo ufficio).
 - [ ] Pannello presa in carico nel dettaglio ordine.
 - [ ] Demo con una presa in carico d'esempio.
-- [ ] `node --test` verde; verifica in browser (sezione Autisti + form + pannello).
+- [ ] `node --test` verde; verifica in browser (login autista → presa + pannello nel dettaglio).
