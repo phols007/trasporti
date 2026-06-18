@@ -330,6 +330,7 @@ function setupUserCard() {
 
 function startApp(user) {
   activeUser = user;
+  ordiniUI.setCurrentUser(user);
   saveSettings({ ...getSettings(), operatore: user.nome });
   setupUserCard();
   const first = (SEZIONI_RUOLO[user.ruolo] || ['anagrafiche'])[0];

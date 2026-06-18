@@ -3,6 +3,10 @@ import { list, getById, save, remove, getAzienda, getSettings } from './store.js
 import { STATI, summary, nextNumero, nextStato, prevStato } from './ordini.js';
 import { getWarnings } from './idoneita.js';
 import { search } from './eer.js';
+import { openPresa } from './presa-ui.js';
+
+let currentUser = null;
+export function setCurrentUser(u) { currentUser = u; }
 
 const view = () => document.getElementById('view');
 const crumb = () => document.getElementById('breadcrumb');
@@ -19,15 +23,20 @@ export function showList(filterAutistaId) {
   const head = document.createElement('div'); head.className = 'section-head'; head.textContent = 'Ordini';
   const nuovo = document.createElement('button'); nuovo.className = 'btn btn-primary'; nuovo.textContent = '+ Nuovo ordine';
   nuovo.addEventListener('click', () => showForm(null));
+  const autistaMode = !!filterAutistaId;
   const table = document.createElement('table');
-  table.innerHTML = '<thead><tr><th>Numero</th><th>Cliente</th><th>Data</th><th>Righe</th><th>Stato</th></tr></thead>';
+  table.innerHTML = '<thead><tr><th>Numero</th><th>Cliente</th><th>Data</th><th>Righe</th><th>Stato</th>'
+    + (autistaMode ? '<th>Presa in carico</th>' : '') + '</tr></thead>';
   const tb = document.createElement('tbody');
   for (const o of ordini) {
     const tr = document.createElement('tr'); tr.className = 'linkrow';
     const cliente = (o.cliente && o.cliente.denominazione) || '';
+    const presaCol = autistaMode
+      ? `<td>${o.presaInCarico && o.presaInCarico.confermata ? '<span class="pill pill-ok">✓ confermata</span>' : '—'}</td>`
+      : '';
     tr.innerHTML = `<td>${esc(o.numero)}</td><td>${esc(cliente)}</td><td>${esc((o.dataCreazione || '').slice(0, 10))}</td>`
-      + `<td>${summary(o).tipologie}</td><td><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span></td>`;
-    tr.addEventListener('click', () => showDetail(o.id));
+      + `<td>${summary(o).tipologie}</td><td><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span></td>` + presaCol;
+    tr.addEventListener('click', () => autistaMode ? openPresa(o, currentUser, () => showList(filterAutistaId)) : showDetail(o.id));
     tb.append(tr);
   }
   table.append(tb);
