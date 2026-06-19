@@ -18,7 +18,7 @@ export function openPresa(ordine, tappaIndex, utente, onDone) {
     dataOraRitiro: prev.dataOraRitiro || new Date().toISOString().slice(0, 16),
     esito: prev.esito || 'accettato', motivoEsito: prev.motivoEsito || '',
     note: prev.note || '',
-    righe: (tappa.righe || []).map((r, i) => ({ codiceEER: r.codiceEER, qtaEffettiva: (prev.righe && prev.righe[i] && prev.righe[i].qtaEffettiva) || '' })),
+    righe: (tappa.righe || []).map((r, i) => ({ codiceEER: r.codiceEER || r.descrizione, qtaEffettiva: (prev.righe && prev.righe[i] && prev.righe[i].qtaEffettiva) || '' })),
     confermata: false, firmaAutista: prev.firmaAutista || nome,
   };
 
@@ -49,7 +49,7 @@ export function openPresa(ordine, tappaIndex, utente, onDone) {
   const righeBox = document.createElement('fieldset'); righeBox.innerHTML = '<legend>Quantità effettive</legend>';
   (tappa.righe || []).forEach((r, i) => {
     const row = document.createElement('label');
-    row.innerHTML = `<span>${esc(r.codiceEER)} — ${esc(r.descrizione)} (stimata: ${esc(r.qtaStimata)})</span>`;
+    row.innerHTML = `<span>${esc(r.codiceEER || r.descrizione)} — ${esc(r.descrizione)} (stimata: ${esc(r.qtaStimata)})</span>`;
     const inp = document.createElement('input'); inp.type = 'text'; inp.value = p.righe[i].qtaEffettiva;
     inp.placeholder = 'qtà effettiva';
     inp.addEventListener('input', () => { p.righe[i].qtaEffettiva = inp.value; });

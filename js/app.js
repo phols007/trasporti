@@ -11,13 +11,14 @@ import * as utentiUI from './utenti-ui.js';
 
 const ENTITIES = ['rifiuti', 'trattori', 'rimorchi', 'personale', 'clienti', 'destinatari', 'azienda'];
 const VEICOLI_ENTITIES = ['trattori', 'rimorchi'];
-const ANAGRAFICHE_ENTITIES = ENTITIES.filter((e) => !VEICOLI_ENTITIES.includes(e));
+const ANAGRAFICHE_ENTITIES = ['azienda', ...ENTITIES.filter((e) => !VEICOLI_ENTITIES.includes(e) && e !== 'azienda')];
 const ICON_NAME = { rifiuti: 'rifiuti', trattori: 'trattori', rimorchi: 'rimorchi', personale: 'personale', clienti: 'clienti', destinatari: 'destinatari', azienda: 'azienda', scadenzario: 'scadenzario' };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 const breadcrumb = document.getElementById('breadcrumb');
 let current = 'rifiuti';
 let activeUser = null;
+const collapsedGroups = new Set();
 
 function btn(label, onClick, enabled = true) {
   const b = document.createElement('button');
@@ -38,32 +39,47 @@ function navItem(label, icon, active, onClick, opts = {}) {
   return b;
 }
 
+function appendFolder(title, icon, itemEls) {
+  const collapsed = collapsedGroups.has(title);
+  const header = document.createElement('button');
+  header.className = 'nav-item nav-folder';
+  header.setAttribute('aria-expanded', String(!collapsed));
+  header.innerHTML = `<span class="ic-wrap">${icon}</span><span class="folder-label">${title}</span><span class="chev"></span>`;
+  const kids = document.createElement('div');
+  kids.className = 'nav-children';
+  for (const el of itemEls) kids.append(el);
+  kids.hidden = collapsed;
+  header.addEventListener('click', () => {
+    const now = !collapsedGroups.has(title);
+    if (now) collapsedGroups.add(title); else collapsedGroups.delete(title);
+    kids.hidden = now;
+    header.setAttribute('aria-expanded', String(!now));
+  });
+  nav.append(header, kids);
+}
+
 function buildSidebar() {
   nav.innerHTML = '';
   const can = (s) => activeUser && puoVedere(activeUser.ruolo, s);
 
   if (can('anagrafiche')) {
-    const g = document.createElement('div'); g.className = 'nav-group'; g.textContent = 'Anagrafiche'; nav.append(g);
-    for (const e of ANAGRAFICHE_ENTITIES) nav.append(navItem(SCHEMAS[e].label, svg(ICON_NAME[e]), current === e, () => selectEntity(e)));
-    const vg = document.createElement('div'); vg.className = 'nav-group'; vg.textContent = 'Veicoli'; nav.append(vg);
-    for (const e of VEICOLI_ENTITIES) nav.append(navItem(SCHEMAS[e].label, svg(ICON_NAME[e]), current === e, () => selectEntity(e)));
+    appendFolder('Anagrafiche', svg('anagrafiche'), ANAGRAFICHE_ENTITIES.map((e) => navItem(SCHEMAS[e].label, '', current === e, () => selectEntity(e))));
+    appendFolder('Veicoli', svg('veicoli'), VEICOLI_ENTITIES.map((e) => navItem(SCHEMAS[e].label, '', current === e, () => selectEntity(e))));
   }
   if (can('scadenzario')) {
     const overdue = getScadenze().filter((r) => r.stato !== 'ok').length;
     nav.append(navItem('Scadenzario', svg('scadenzario'), current === 'scadenzario', () => selectScadenzario(), overdue ? { badge: overdue } : {}));
   }
   if (can('ordini')) {
-    const og = document.createElement('div'); og.className = 'nav-group'; og.textContent = 'Ordini'; nav.append(og);
-    nav.append(navItem('Ordini', svg('ordini'), current === 'ordini', () => selectOrdini()));
-    nav.append(navItem('Nuovo ordine', svg('nuovo'), false, () => { current = 'ordini'; buildSidebar(); ordiniUI.showForm(null); }));
+    const og = document.createElement('div'); og.className = 'nav-group'; og.textContent = 'Trasporti'; nav.append(og);
+    nav.append(navItem('Trasporti', svg('ordini'), current === 'trasporti', () => selectCat('trasporti', 'trasporto')));
+    nav.append(navItem('Rifiuti', svg('rifiuti'), current === 'rifiutiord', () => selectCat('rifiutiord', 'rifiuti')));
   }
   if (can('mieiordini')) {
-    const mg = document.createElement('div'); mg.className = 'nav-group'; mg.textContent = 'Autista'; nav.append(mg);
-    nav.append(navItem('I miei ordini', svg('mieiordini'), current === 'mieiordini', () => selectMieiOrdini()));
+    appendFolder('Autista', svg('mieiordini'), [navItem('I miei ordini', '', current === 'mieiordini', () => selectMieiOrdini())]);
   }
   if (can('utenti')) {
-    const ug = document.createElement('div'); ug.className = 'nav-group'; ug.textContent = 'Amministrazione'; nav.append(ug);
-    nav.append(navItem('Utenti', svg('utenti'), current === 'utenti', () => selectUtenti()));
+    appendFolder('Amministrazione', svg('amministrazione'), [navItem('Utenti', '', current === 'utenti', () => selectUtenti())]);
   }
 }
 
@@ -74,7 +90,7 @@ function selectEntity(e) {
   e === 'azienda' ? renderAzienda() : renderList(e);
 }
 function selectScadenzario() { current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
-function selectOrdini() { current = 'ordini'; buildSidebar(); ordiniUI.showList(); }
+function selectCat(key, categoria) { current = key; buildSidebar(); ordiniUI.showList(null, categoria); }
 function selectUtenti() { current = 'utenti'; buildSidebar(); utentiUI.showUtenti(); }
 function selectMieiOrdini() { current = 'mieiordini'; buildSidebar(); ordiniUI.showList(activeUser && activeUser.autistaId); }
 
@@ -307,7 +323,7 @@ function currentUser() {
 
 function goToSection(sez) {
   if (sez === 'scadenzario') return selectScadenzario();
-  if (sez === 'ordini') return selectOrdini();
+  if (sez === 'ordini') return selectCat('rifiutiord', 'rifiuti');
   if (sez === 'utenti') return selectUtenti();
   if (sez === 'mieiordini') return selectMieiOrdini();
   return selectEntity('rifiuti');

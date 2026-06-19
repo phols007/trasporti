@@ -50,7 +50,7 @@
   ],
   "tr_ordini": [
     {
-      "id": "o1", "numero": "OL-0001", "stato": "In trasporto", "dataCreazione": "2026-06-15T09:00:00",
+      "id": "o1", "numero": "OL-0001", "categoria": "rifiuti", "stato": "In trasporto", "dataCreazione": "2026-06-15T09:00:00",
       "destinatario": { "rifId": "d1", "denominazione": "EcoSmaltimenti SpA" },
       "trattoreId": "v1", "rimorchioId": "rim1", "autistaId": "p1", "dataOraTrasporto": "2026-07-01T08:00",
       "note": "Ritiro mattutino, accesso da retro.",
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "id": "o2", "numero": "OL-0002", "stato": "Concluso", "dataCreazione": "2026-05-20T08:00:00",
+      "id": "o2", "numero": "OL-0002", "categoria": "rifiuti", "stato": "Concluso", "dataCreazione": "2026-05-20T08:00:00",
       "destinatario": { "rifId": "d1", "denominazione": "EcoSmaltimenti SpA" },
       "trattoreId": "v2", "autistaId": "p2", "dataOraTrasporto": "2026-05-22T07:00",
       "note": "",
@@ -102,7 +102,7 @@
       ]
     },
     {
-      "id": "o3", "numero": "OL-0003", "stato": "Confermato", "dataCreazione": "2026-06-16T11:00:00",
+      "id": "o3", "numero": "OL-0003", "categoria": "rifiuti", "stato": "Confermato", "dataCreazione": "2026-06-16T11:00:00",
       "destinatario": { "rifId": "d2", "denominazione": "Recupero Metalli Srl" },
       "trattoreId": "v3", "autistaId": "p3", "dataOraTrasporto": "2026-07-03T09:30",
       "note": "Carico batterie esauste, usare DPI.",
@@ -120,7 +120,7 @@
       ]
     },
     {
-      "id": "o4", "numero": "OL-0004", "stato": "Bozza", "dataCreazione": "2026-06-17T08:30:00",
+      "id": "o4", "numero": "OL-0004", "categoria": "rifiuti", "stato": "Bozza", "dataCreazione": "2026-06-17T08:30:00",
       "destinatario": { "rifId": "d2", "denominazione": "Recupero Metalli Srl" },
       "trattoreId": "v2", "autistaId": "p2", "dataOraTrasporto": "2026-07-05T10:00",
       "note": "",
@@ -135,6 +135,16 @@
       "timeline": [
         { "stato": "Bozza", "ts": "2026-06-17T08:30:00", "operatore": "Mario" }
       ]
+    },
+    {
+      "id": "o5", "numero": "OL-0005", "categoria": "trasporto", "stato": "Confermato", "dataCreazione": "2026-06-18T09:00:00",
+      "destinatario": { "rifId": "d2", "denominazione": "Recupero Metalli Srl" },
+      "trattoreId": "v2", "rimorchioId": "rim1", "autistaId": "p2", "dataOraTrasporto": "2026-07-04T07:30", "note": "Consegna pallet",
+      "tappe": [
+        { "cliente": { "rifId": "c1", "denominazione": "Officina Rossi Srl" }, "punto": "Via Esempio 12, Milano", "note": "", "righe": [ { "descrizione": "Pallet ricambi", "colli": "6", "peso": "420 kg", "volume": "3 mc", "note": "fragile" } ] },
+        { "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi" }, "punto": "Via Officine 8, Monza", "note": "", "righe": [ { "descrizione": "Cartoni accessori", "colli": "12", "peso": "180 kg", "volume": "2 mc", "note": "" } ] }
+      ],
+      "timeline": [ { "stato": "Bozza", "ts": "2026-06-18T09:00:00", "operatore": "Mario" }, { "stato": "Confermato", "ts": "2026-06-18T10:00:00", "operatore": "Mario" } ]
     }
   ]
 }
