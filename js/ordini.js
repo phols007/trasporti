@@ -24,6 +24,7 @@ export function normalizzaOrdine(ordine) {
       ? [{ cliente: ordine.cliente || {}, punto: ordine.puntoRitiro || '', note: '', righe: ordine.righe, presaInCarico: ordine.presaInCarico }]
       : [];
   }
+  ordine.categoria = ordine.categoria || 'rifiuti';
   return ordine;
 }
 

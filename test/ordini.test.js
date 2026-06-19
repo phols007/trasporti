@@ -58,3 +58,12 @@ test('applicaPresaInCarico bozza does not advance', () => {
   applicaPresaInCarico(o, 0, { confermata: false }, now2);
   assert.equal(o.stato, 'Confermato');
 });
+
+test('normalizzaOrdine defaults categoria to rifiuti', () => {
+  const o = { tappe: [] };
+  normalizzaOrdine(o);
+  assert.equal(o.categoria, 'rifiuti');
+  const t = { categoria: 'trasporto', tappe: [] };
+  normalizzaOrdine(t);
+  assert.equal(t.categoria, 'trasporto');
+});
