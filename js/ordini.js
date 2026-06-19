@@ -55,3 +55,18 @@ export function applicaPresaInCarico(ordine, tappaIndex, presa, now = new Date()
   }
   return ordine;
 }
+
+export function applicaConsegna(ordine, consegna, now = new Date()) {
+  ordine.consegna = consegna;
+  if (consegna && consegna.confermata) {
+    const cur = STATI.indexOf(ordine.stato);
+    const target = STATI.indexOf('Concluso');
+    if (cur >= 0 && cur < target) {
+      ordine.stato = 'Concluso';
+      ordine.timeline = (ordine.timeline || []).concat({
+        stato: 'Concluso', ts: now.toISOString(), operatore: consegna.firmaDestinatario || consegna.compilataDa,
+      });
+    }
+  }
+  return ordine;
+}

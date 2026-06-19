@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STATI, nextNumero, nextStato, prevStato, normalizzaOrdine, isADR, summary, applicaPresaInCarico } from '../js/ordini.js';
+import { STATI, nextNumero, nextStato, prevStato, normalizzaOrdine, isADR, summary, applicaPresaInCarico, applicaConsegna } from '../js/ordini.js';
 
 test('nextNumero starts at OL-0001 and increments from max', () => {
   assert.equal(nextNumero([]), 'OL-0001');
@@ -66,4 +66,35 @@ test('normalizzaOrdine defaults categoria to rifiuti', () => {
   const t = { categoria: 'trasporto', tappe: [] };
   normalizzaOrdine(t);
   assert.equal(t.categoria, 'trasporto');
+});
+
+const nowC = new Date('2026-07-02T16:00:00');
+
+test('confirmed consegna advances to Concluso with a timeline event', () => {
+  const o = { stato: 'In trasporto', timeline: [{ stato: 'In trasporto', ts: 'x', operatore: 'A' }] };
+  applicaConsegna(o, { confermata: true, compilataDa: 'Ufficio', firmaDestinatario: 'Bianchi' }, nowC);
+  assert.equal(o.consegna.confermata, true);
+  assert.equal(o.stato, 'Concluso');
+  assert.equal(o.timeline.length, 2);
+  assert.equal(o.timeline[1].stato, 'Concluso');
+  assert.equal(o.timeline[1].operatore, 'Bianchi');
+});
+
+test('bozza consegna does not change state', () => {
+  const o = { stato: 'In trasporto', timeline: [] };
+  applicaConsegna(o, { confermata: false, compilataDa: 'X' }, nowC);
+  assert.equal(o.stato, 'In trasporto');
+  assert.equal(o.consegna.confermata, false);
+});
+
+test('consegna is idempotent once Concluso', () => {
+  const o = { stato: 'Concluso', timeline: [{ stato: 'Concluso', ts: 'x', operatore: 'A' }] };
+  applicaConsegna(o, { confermata: true, compilataDa: 'X' }, nowC);
+  assert.equal(o.timeline.length, 1);
+});
+
+test('consegna operatore falls back to compilataDa', () => {
+  const o = { stato: 'In trasporto', timeline: [] };
+  applicaConsegna(o, { confermata: true, compilataDa: 'Ufficio' }, nowC);
+  assert.equal(o.timeline[0].operatore, 'Ufficio');
 });
