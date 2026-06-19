@@ -1,6 +1,6 @@
 // js/ordini-ui.js
 import { list, getById, save, remove, getAzienda, getSettings } from './store.js';
-import { STATI, summary, nextNumero, nextStato, prevStato } from './ordini.js';
+import { STATI, summary, nextNumero, nextStato, prevStato, normalizzaOrdine } from './ordini.js';
 import { getWarnings } from './idoneita.js';
 import { search } from './eer.js';
 import { openPresa } from './presa-ui.js';
@@ -26,17 +26,18 @@ export function showList(filterAutistaId) {
   const autistaMode = !!filterAutistaId;
   const table = document.createElement('table');
   table.innerHTML = '<thead><tr><th>Numero</th><th>Cliente</th><th>Data</th><th>Righe</th><th>Stato</th>'
-    + (autistaMode ? '<th>Presa in carico</th>' : '') + '</tr></thead>';
+    + (autistaMode ? '<th>Prese</th>' : '') + '</tr></thead>';
   const tb = document.createElement('tbody');
   for (const o of ordini) {
+    normalizzaOrdine(o);
     const tr = document.createElement('tr'); tr.className = 'linkrow';
-    const cliente = (o.cliente && o.cliente.denominazione) || '';
-    const presaCol = autistaMode
-      ? `<td>${o.presaInCarico && o.presaInCarico.confermata ? '<span class="pill pill-ok">✓ confermata</span>' : '—'}</td>`
-      : '';
+    const t0 = (o.tappe && o.tappe[0]) || {};
+    const cliente = ((t0.cliente && t0.cliente.denominazione) || '') + (o.tappe && o.tappe.length > 1 ? ` (+${o.tappe.length - 1})` : '');
+    const prese = o.tappe.filter((t) => t.presaInCarico && t.presaInCarico.confermata).length;
+    const presaCol = autistaMode ? `<td>prese ${prese}/${o.tappe.length}</td>` : '';
     tr.innerHTML = `<td>${esc(o.numero)}</td><td>${esc(cliente)}</td><td>${esc((o.dataCreazione || '').slice(0, 10))}</td>`
       + `<td>${summary(o).tipologie}</td><td><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span></td>` + presaCol;
-    tr.addEventListener('click', () => autistaMode ? openPresa(o, currentUser, () => showList(filterAutistaId)) : showDetail(o.id));
+    tr.addEventListener('click', () => showDetail(o.id));
     tb.append(tr);
   }
   table.append(tb);
@@ -47,15 +48,18 @@ export function showList(filterAutistaId) {
 export function showDetail(id) {
   const o = getById('ordini', id);
   if (!o) return showList();
+  normalizzaOrdine(o);
   crumb().innerHTML = `Ordini / <b>${esc(o.numero)}</b>`;
   const s = summary(o);
+  const prese = o.tappe.filter((t) => t.presaInCarico && t.presaInCarico.confermata).length;
   const warns = getWarnings(o, anagrafiche());
   const v = view(); v.innerHTML = '';
 
   const titleRow = document.createElement('div'); titleRow.className = 'title-row';
   titleRow.innerHTML = `<h2># ${esc(o.numero)}</h2><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span>`;
   const meta = document.createElement('div'); meta.className = 'ord-meta';
-  meta.textContent = `${esc((o.dataOraTrasporto || '').replace('T', ' '))} · Ritiro: ${esc(o.puntoRitiro)} · Operatore: ${esc((o.timeline?.[o.timeline.length - 1] || {}).operatore)}`;
+  const t0 = (o.tappe && o.tappe[0]) || {};
+  meta.textContent = `${esc((o.dataOraTrasporto || '').replace('T', ' '))} · Operatore: ${esc((o.timeline?.[o.timeline.length - 1] || {}).operatore)}`;
   const trId = o.trattoreId || o.veicoloId;
   const trat = trId ? getById('trattori', trId) : null;
   const rim = o.rimorchioId ? getById('rimorchi', o.rimorchioId) : null;
@@ -64,25 +68,38 @@ export function showDetail(id) {
   const stack = document.createElement('div'); stack.className = 'stack';
 
   const sum = document.createElement('div'); sum.className = 'panel';
+  const t0cliente = (t0.cliente && t0.cliente.denominazione) || '';
+  const clienteLabel = t0cliente + (o.tappe.length > 1 ? ` (+${o.tappe.length - 1})` : '');
   sum.innerHTML = `<div class="summary">`
-    + `<div><div class="k">Cliente</div><div class="v">${esc((o.cliente || {}).denominazione)}</div></div>`
-    + `<div><div class="k">Righe / Colli</div><div class="v">${s.tipologie} tipologie · ${s.colli} colli</div></div>`
+    + `<div><div class="k">Cliente</div><div class="v">${esc(clienteLabel)}</div></div>`
+    + `<div><div class="k">Tappe / Righe / Colli</div><div class="v">${s.tappe} tappe · ${s.tipologie} tipologie · ${s.colli} colli · prese ${prese}/${s.tappe}</div></div>`
     + `<div><div class="k">Destinatario</div><div class="v">${esc((o.destinatario || {}).denominazione)}</div></div></div>`;
 
-  const righe = document.createElement('div');
-  const rh = document.createElement('div'); rh.className = 'section-head'; rh.textContent = `Righe rifiuto · ${s.tipologie} tipologie`;
-  const rp = document.createElement('div'); rp.className = 'panel';
-  const rt = document.createElement('table');
-  rt.innerHTML = '<thead><tr><th>EER</th><th>Descrizione</th><th>Pericoloso</th><th>Stato fisico</th><th>Qtà</th><th>Colli</th><th>Imballaggio</th></tr></thead>';
-  const rtb = document.createElement('tbody');
-  for (const r of (o.righe || [])) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${esc(r.codiceEER)}</td><td>${esc(r.descrizione)}</td>`
-      + `<td>${r.pericoloso ? '<span class="pill pill-scaduto">sì</span>' : ''}</td>`
-      + `<td>${esc(r.statoFisico)}</td><td>${esc(r.qtaStimata)}</td><td>${esc(r.colli)}</td><td>${esc(r.imballaggio)}</td>`;
-    rtb.append(tr);
-  }
-  rt.append(rtb); rp.append(rt); righe.append(rh, rp);
+  const tappeWrap = document.createElement('div');
+  o.tappe.forEach((tappa, ti) => {
+    const box = document.createElement('div');
+    const h = document.createElement('div'); h.className = 'section-head';
+    h.textContent = `Tappa ${ti + 1} — ${(tappa.cliente && tappa.cliente.denominazione) || ''}${tappa.punto ? ' · ' + tappa.punto : ''}`;
+    const panel = document.createElement('div'); panel.className = 'panel';
+    const tbl = document.createElement('table');
+    tbl.innerHTML = '<thead><tr><th>EER</th><th>Descrizione</th><th>Pericoloso</th><th>Qtà</th><th>Colli</th></tr></thead>';
+    const tb = document.createElement('tbody');
+    for (const r of (tappa.righe || [])) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${esc(r.codiceEER)}</td><td>${esc(r.descrizione)}</td><td>${r.pericoloso ? '<span class="pill pill-scaduto">sì</span>' : ''}</td><td>${esc(r.qtaStimata)}</td><td>${esc(r.colli)}</td>`;
+      tb.append(tr);
+    }
+    tbl.append(tb); panel.append(tbl);
+    const presa = tappa.presaInCarico;
+    const pr = document.createElement('div'); pr.className = 'ord-meta'; pr.style.margin = '0.5rem 0';
+    pr.innerHTML = presa
+      ? `Presa: <span class="pill pill-${esc(presa.esito)}">${esc(presa.esito)}</span>${presa.confermata ? ' · confermata' : ' · bozza'} (${esc(presa.compilataDa)})`
+      : 'Presa: non compilata';
+    const pbtn = document.createElement('button'); pbtn.className = 'btn'; pbtn.textContent = 'Presa in carico';
+    pbtn.onclick = () => openPresa(o, ti, currentUser, () => showDetail(o.id));
+    panel.append(pr, pbtn);
+    box.append(h, panel); tappeWrap.append(box);
+  });
 
   const idoneita = document.createElement('div');
   const ih = document.createElement('div'); ih.className = 'section-head'; ih.textContent = 'Idoneità';
@@ -99,22 +116,6 @@ export function showDetail(id) {
     ip.append(note);
   }
   idoneita.append(ih, ip);
-
-  const presa = o.presaInCarico;
-  const presaBox = document.createElement('div');
-  const ph = document.createElement('div'); ph.className = 'section-head'; ph.textContent = 'Presa in carico';
-  const pp = document.createElement('div'); pp.className = 'panel';
-  if (!presa) {
-    pp.innerHTML = '<div class="ord-meta" style="margin:0">Non ancora compilata.</div>';
-  } else {
-    const righe = (presa.righe || []).map((r) => `${esc(r.codiceEER)}: ${esc(r.qtaEffettiva) || '—'}`).join(' · ');
-    pp.innerHTML = `<div><span class="pill pill-${esc(presa.esito)}">${esc(presa.esito)}</span>`
-      + `${presa.motivoEsito ? ' — ' + esc(presa.motivoEsito) : ''}</div>`
-      + `<div class="ord-meta" style="margin:0.4rem 0">${esc((presa.dataOraRitiro || '').replace('T', ' '))} · quantità effettive: ${righe}</div>`
-      + `${presa.note ? `<div>Note: ${esc(presa.note)}</div>` : ''}`
-      + `<div class="ord-meta" style="margin:0.4rem 0 0">Compilata da ${esc(presa.compilataDa)} (${esc(presa.ruoloCompilatore)})${presa.confermata ? ' · confermata' : ' · bozza'}</div>`;
-  }
-  presaBox.append(ph, pp);
 
   const statoBox = document.createElement('div');
   const sh = document.createElement('div'); sh.className = 'section-head'; sh.textContent = "Stato dell'ordine";
@@ -147,14 +148,12 @@ export function showDetail(id) {
   edit.addEventListener('click', () => showForm(o.id));
   const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Elimina';
   del.addEventListener('click', () => { if (confirm('Eliminare ordine?')) { remove('ordini', o.id); showList(); } });
-  const presaBtn = document.createElement('button'); presaBtn.className = 'btn'; presaBtn.textContent = 'Presa in carico';
-  presaBtn.addEventListener('click', () => openPresa(o, currentUser, () => showDetail(o.id)));
-  actions.append(edit, del, presaBtn);
+  actions.append(edit, del);
   sp.append(actions);
 
   statoBox.append(sh, sp);
 
-  stack.append(sum, righe, idoneita, presaBox, statoBox);
+  stack.append(sum, tappeWrap, idoneita, statoBox);
   v.append(titleRow, meta, stack);
 }
 
@@ -170,7 +169,9 @@ export function showForm(id) {
   const existing = id ? getById('ordini', id) : null;
   const o = existing
     ? JSON.parse(JSON.stringify(existing))
-    : { numero: nextNumero(list('ordini')), stato: 'Bozza', cliente: {}, destinatario: {}, righe: [] };
+    : { numero: nextNumero(list('ordini')), stato: 'Bozza', destinatario: {}, tappe: [] };
+  if (!o.tappe) normalizzaOrdine(o);
+  if (!o.tappe.length) o.tappe = [emptyTappa()];
   crumb().innerHTML = `Ordini / <b>${esc(o.numero)}</b>`;
 
   const v = view(); v.innerHTML = '';
@@ -190,69 +191,7 @@ export function showForm(id) {
     l.append(s); return l;
   };
 
-  const fsHead = document.createElement('fieldset');
-  fsHead.innerHTML = '<legend>Ordine</legend>';
-  fsHead.append(
-    field('Cliente (denominazione)', o.cliente.denominazione, (x) => { o.cliente.denominazione = x; }),
-    field('Unità locale', o.cliente.unitaLocale, (x) => { o.cliente.unitaLocale = x; }),
-    field('Punto di ritiro', o.puntoRitiro, (x) => { o.puntoRitiro = x; }),
-    selectField('Destinatario', o.destinatario.rifId, list('destinatari').map((d) => [d.id, d.denominazione]), (x) => {
-      const d = getById('destinatari', x); o.destinatario = { rifId: x, denominazione: d ? d.denominazione : '' };
-    }),
-    selectField('Trattore', o.trattoreId || o.veicoloId, list('trattori').map((t) => [t.id, t.targa]), (x) => { o.trattoreId = x; renderWarns(); }),
-    selectField('Rimorchio (opzionale)', o.rimorchioId, list('rimorchi').map((r) => [r.id, r.targa]), (x) => { o.rimorchioId = x; }),
-    selectField('Autista', o.autistaId, list('personale').map((p) => [p.id, p.nominativo]), (x) => { o.autistaId = x; renderWarns(); }),
-    field('Data/ora trasporto', o.dataOraTrasporto, (x) => { o.dataOraTrasporto = x; renderWarns(); }, 'datetime-local'),
-    field('Note', o.note, (x) => { o.note = x; }),
-  );
-
-  // righe
-  const fsRighe = document.createElement('fieldset');
-  fsRighe.innerHTML = '<legend>Righe rifiuto</legend>';
-  const righeBox = document.createElement('div');
-  function renderRighe() {
-    righeBox.innerHTML = '';
-    o.righe.forEach((r, idx) => {
-      const card = document.createElement('div'); card.className = 'panel'; card.style.marginBottom = '0.6rem';
-      card.innerHTML = `<strong>${esc(r.codiceEER || '—')}</strong> ${esc(r.descrizione || '')} ${r.pericoloso ? '<span class="pill pill-scaduto">pericoloso</span>' : ''}`;
-      const qta = field('Qtà stimata', r.qtaStimata, (x) => { r.qtaStimata = x; });
-      const colli = field('Colli', r.colli, (x) => { r.colli = x; });
-      const imb = field('Imballaggio', r.imballaggio, (x) => { r.imballaggio = x; });
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'btn'; del.textContent = 'Rimuovi riga';
-      del.addEventListener('click', () => { o.righe.splice(idx, 1); renderRighe(); renderWarns(); });
-      card.append(qta, colli, imb, del);
-      righeBox.append(card);
-    });
-  }
-  renderRighe();
-
-  // add from anagrafica
-  const addAnag = selectField('Aggiungi da anagrafica Rifiuti', '', list('rifiuti').map((r) => [r.id, `${r.codiceEER} ${r.descrizione || ''}`]), (x) => {
-    const r = getById('rifiuti', x); if (!r) return;
-    o.righe.push({ source: 'anagrafica', rifiutoId: r.id, codiceEER: r.codiceEER, descrizione: r.descrizione, pericoloso: !!r.pericoloso, statoFisico: r.statoFisico, adr: r.adr || {}, qtaStimata: '', colli: '', imballaggio: '' });
-    renderRighe(); renderWarns();
-  });
-
-  // add from EER catalogue
-  const eerWrap = document.createElement('label'); eerWrap.innerHTML = '<span>Aggiungi da catalogo EER</span>';
-  const eerInput = document.createElement('input'); eerInput.type = 'text'; eerInput.autocomplete = 'off';
-  const eerRes = document.createElement('div'); eerRes.className = 'eer-results'; eerRes.hidden = true;
-  eerInput.addEventListener('input', () => {
-    const m = search(eerInput.value); eerRes.innerHTML = ''; eerRes.hidden = m.length === 0;
-    for (const e of m) {
-      const opt = document.createElement('div'); opt.textContent = `${e.codice} — ${e.descrizione}${e.pericoloso ? ' *' : ''}`;
-      opt.addEventListener('click', () => {
-        o.righe.push({ source: 'eer', codiceEER: e.codice, descrizione: e.descrizione, pericoloso: !!e.pericoloso, statoFisico: '', adr: {}, qtaStimata: '', colli: '', imballaggio: '' });
-        eerInput.value = ''; eerRes.hidden = true; renderRighe(); renderWarns();
-      });
-      eerRes.append(opt);
-    }
-  });
-  eerWrap.append(eerInput, eerRes);
-
-  fsRighe.append(righeBox, addAnag, eerWrap);
-
-  // live warnings
+  // live warnings — declared before use in fsHead fields
   const fsWarn = document.createElement('fieldset');
   fsWarn.innerHTML = '<legend>Idoneità</legend>';
   const warnBox = document.createElement('div');
@@ -263,6 +202,78 @@ export function showForm(id) {
     if (!warns.length) { warnBox.innerHTML = '<div class="warn"><span class="dot" style="background:var(--accent)"></span><span>Nessun rilievo.</span></div>'; return; }
     for (const w of warns) { const row = document.createElement('div'); row.className = 'warn'; row.innerHTML = `<span class="dot ${w.level}"></span><span>${esc(w.msg)}</span>`; warnBox.append(row); }
   }
+
+  const fsHead = document.createElement('fieldset');
+  fsHead.innerHTML = '<legend>Ordine</legend>';
+  fsHead.append(
+    selectField('Destinatario', o.destinatario.rifId, list('destinatari').map((d) => [d.id, d.denominazione]), (x) => {
+      const d = getById('destinatari', x); o.destinatario = { rifId: x, denominazione: d ? d.denominazione : '' };
+    }),
+    selectField('Trattore', o.trattoreId || o.veicoloId, list('trattori').map((t) => [t.id, t.targa]), (x) => { o.trattoreId = x; renderWarns(); }),
+    selectField('Rimorchio (opzionale)', o.rimorchioId, list('rimorchi').map((r) => [r.id, r.targa]), (x) => { o.rimorchioId = x; }),
+    selectField('Autista', o.autistaId, list('personale').map((p) => [p.id, p.nominativo]), (x) => { o.autistaId = x; renderWarns(); }),
+    field('Data/ora trasporto', o.dataOraTrasporto, (x) => { o.dataOraTrasporto = x; renderWarns(); }, 'datetime-local'),
+    field('Note', o.note, (x) => { o.note = x; }),
+  );
+
+  // tappe
+  const tappeBox = document.createElement('div');
+  function renderTappe() {
+    tappeBox.innerHTML = '';
+    o.tappe.forEach((tappa, ti) => {
+      const fs = document.createElement('fieldset');
+      fs.innerHTML = `<legend>Tappa ${ti + 1}</legend>`;
+      fs.append(
+        selectField('Cliente / produttore', tappa.cliente.rifId, list('clienti').map((c) => [c.id, c.denominazione]), (x) => {
+          const c = getById('clienti', x); tappa.cliente = { rifId: x, denominazione: c ? c.denominazione : '' };
+        }),
+        field('Punto di ritiro', tappa.punto, (x) => { tappa.punto = x; }),
+        field('Note tappa', tappa.note, (x) => { tappa.note = x; }),
+      );
+      const righeList = document.createElement('div');
+      const renderRighe = () => {
+        righeList.innerHTML = '';
+        tappa.righe.forEach((r, ri) => {
+          const card = document.createElement('div'); card.className = 'panel'; card.style.marginBottom = '0.5rem';
+          card.innerHTML = `<strong>${esc(r.codiceEER || '—')}</strong> ${esc(r.descrizione || '')} ${r.pericoloso ? '<span class="pill pill-scaduto">pericoloso</span>' : ''}`;
+          card.append(
+            field('Qtà stimata', r.qtaStimata, (x) => { r.qtaStimata = x; }),
+            field('Colli', r.colli, (x) => { r.colli = x; }),
+            field('Imballaggio', r.imballaggio, (x) => { r.imballaggio = x; }),
+          );
+          const del = document.createElement('button'); del.type = 'button'; del.className = 'btn'; del.textContent = 'Rimuovi riga';
+          del.onclick = () => { tappa.righe.splice(ri, 1); renderRighe(); renderWarns(); };
+          card.append(del); righeList.append(card);
+        });
+      };
+      renderRighe();
+      const addAnag = selectField('Aggiungi da anagrafica Rifiuti', '', list('rifiuti').map((r) => [r.id, `${r.codiceEER} ${r.descrizione || ''}`]), (x) => {
+        const r = getById('rifiuti', x); if (!r) return;
+        tappa.righe.push({ source: 'anagrafica', rifiutoId: r.id, codiceEER: r.codiceEER, descrizione: r.descrizione, pericoloso: !!r.pericoloso, statoFisico: r.statoFisico, adr: r.adr || {}, qtaStimata: '', colli: '', imballaggio: '' });
+        renderRighe(); renderWarns();
+      });
+      const eerWrap = document.createElement('label'); eerWrap.innerHTML = '<span>Aggiungi da catalogo EER</span>';
+      const eerInput = document.createElement('input'); eerInput.type = 'text'; eerInput.autocomplete = 'off';
+      const eerRes = document.createElement('div'); eerRes.className = 'eer-results'; eerRes.hidden = true;
+      eerInput.addEventListener('input', () => {
+        const m = search(eerInput.value); eerRes.innerHTML = ''; eerRes.hidden = m.length === 0;
+        for (const e of m) {
+          const opt = document.createElement('div'); opt.textContent = `${e.codice} — ${e.descrizione}${e.pericoloso ? ' *' : ''}`;
+          opt.onclick = () => { tappa.righe.push({ source: 'eer', codiceEER: e.codice, descrizione: e.descrizione, pericoloso: !!e.pericoloso, statoFisico: '', adr: {}, qtaStimata: '', colli: '', imballaggio: '' }); eerInput.value = ''; eerRes.hidden = true; renderRighe(); renderWarns(); };
+          eerRes.append(opt);
+        }
+      });
+      eerWrap.append(eerInput, eerRes);
+      const delTappa = document.createElement('button'); delTappa.type = 'button'; delTappa.className = 'btn'; delTappa.textContent = 'Rimuovi tappa';
+      delTappa.onclick = () => { o.tappe.splice(ti, 1); if (!o.tappe.length) o.tappe.push(emptyTappa()); renderTappe(); renderWarns(); };
+      fs.append(righeList, addAnag, eerWrap, delTappa);
+      tappeBox.append(fs);
+    });
+  }
+  renderTappe();
+  const addTappa = document.createElement('button'); addTappa.type = 'button'; addTappa.className = 'btn'; addTappa.textContent = '+ Aggiungi tappa';
+  addTappa.onclick = () => { o.tappe.push(emptyTappa()); renderTappe(); renderWarns(); };
+
   renderWarns();
   fsWarn.append(warnBox);
 
@@ -283,6 +294,8 @@ export function showForm(id) {
     showDetail(saved.id);
   });
 
-  form.append(fsHead, fsRighe, fsWarn, actions);
+  form.append(fsHead, tappeBox, addTappa, fsWarn, actions);
   v.append(form);
 }
+
+function emptyTappa() { return { cliente: {}, punto: '', note: '', righe: [] }; }
