@@ -164,7 +164,7 @@ export const SCHEMAS = {
   },
   tipologie: {
     label: 'Trasporti',
-    listColumns: ['nome', 'tariffaBase'],
+    listColumns: ['nome', 'tariffaBase', 'attivo'],
     fields: [
       { key: 'nome', label: 'Nome', type: 'text', required: true },
       { key: 'categoria', label: 'Categoria', type: 'select', options: ['rifiuti', 'trasporto'] },
