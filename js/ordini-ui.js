@@ -42,7 +42,7 @@ export function showList(filterAutistaId) {
   }
   table.append(tb);
   const panel = document.createElement('div'); panel.className = 'panel'; panel.append(table);
-  const v = view(); v.innerHTML = ''; v.append(head, nuovo, panel);
+  const v = view(); v.innerHTML = ''; autistaMode ? v.append(head, panel) : v.append(head, nuovo, panel);
 }
 
 export function showDetail(id) {
