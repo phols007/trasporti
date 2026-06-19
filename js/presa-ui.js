@@ -7,17 +7,18 @@ const crumb = () => document.getElementById('breadcrumb');
 const esc = (s) => String(s ?? '');
 const ESITI = ['accettato', 'parziale', 'rifiutato'];
 
-export function openPresa(ordine, utente, onDone) {
-  crumb().innerHTML = `Presa in carico / <b>${esc(ordine.numero)}</b>`;
+export function openPresa(ordine, tappaIndex, utente, onDone) {
+  const tappa = ordine.tappe[tappaIndex];
+  crumb().innerHTML = `Presa in carico / <b>${esc(ordine.numero)}</b> · tappa ${tappaIndex + 1}`;
   const ruolo = utente && utente.ruolo === 'autista' ? 'autista' : 'ufficio';
   const nome = (utente && utente.nome) || '';
-  const prev = ordine.presaInCarico || {};
+  const prev = tappa.presaInCarico || {};
   const p = {
     compilataDa: nome, ruoloCompilatore: ruolo,
     dataOraRitiro: prev.dataOraRitiro || new Date().toISOString().slice(0, 16),
     esito: prev.esito || 'accettato', motivoEsito: prev.motivoEsito || '',
     note: prev.note || '',
-    righe: (ordine.righe || []).map((r, i) => ({ codiceEER: r.codiceEER, qtaEffettiva: (prev.righe && prev.righe[i] && prev.righe[i].qtaEffettiva) || '' })),
+    righe: (tappa.righe || []).map((r, i) => ({ codiceEER: r.codiceEER, qtaEffettiva: (prev.righe && prev.righe[i] && prev.righe[i].qtaEffettiva) || '' })),
     confermata: false, firmaAutista: prev.firmaAutista || nome,
   };
 
@@ -46,7 +47,7 @@ export function openPresa(ordine, utente, onDone) {
   syncMotivo();
 
   const righeBox = document.createElement('fieldset'); righeBox.innerHTML = '<legend>Quantità effettive</legend>';
-  (ordine.righe || []).forEach((r, i) => {
+  (tappa.righe || []).forEach((r, i) => {
     const row = document.createElement('label');
     row.innerHTML = `<span>${esc(r.codiceEER)} — ${esc(r.descrizione)} (stimata: ${esc(r.qtaStimata)})</span>`;
     const inp = document.createElement('input'); inp.type = 'text'; inp.value = p.righe[i].qtaEffettiva;
@@ -78,7 +79,7 @@ export function openPresa(ordine, utente, onDone) {
     if (confermata && !conf.checked) errs.push('Spunta "Confermo la presa in carico" per confermare.');
     if (errs.length) { err.hidden = false; err.innerHTML = errs.map((e) => `<div>• ${e}</div>`).join(''); return; }
     p.confermata = confermata;
-    applicaPresaInCarico(ordine, p);
+    applicaPresaInCarico(ordine, tappaIndex, p);
     save('ordini', ordine);
     onDone();
   }
