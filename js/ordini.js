@@ -18,27 +18,37 @@ export function prevStato(stato) {
   return i > 0 ? STATI[i - 1] : null;
 }
 
-export function isADR(ordine) {
-  return (ordine.righe || []).some((r) => r.pericoloso || (r.adr && (r.adr.un || r.adr.classe)));
+export function normalizzaOrdine(ordine) {
+  if (!ordine.tappe) {
+    ordine.tappe = ordine.righe
+      ? [{ cliente: ordine.cliente || {}, punto: ordine.puntoRitiro || '', note: '', righe: ordine.righe, presaInCarico: ordine.presaInCarico }]
+      : [];
+  }
+  return ordine;
 }
 
 export function summary(ordine) {
-  const righe = ordine.righe || [];
+  normalizzaOrdine(ordine);
+  const righe = ordine.tappe.flatMap((t) => t.righe || []);
   const colli = righe.reduce((s, r) => s + (Number(r.colli) || 0), 0);
-  return { tipologie: righe.length, colli };
+  return { tappe: ordine.tappe.length, tipologie: righe.length, colli };
 }
 
-export function applicaPresaInCarico(ordine, presa, now = new Date()) {
-  ordine.presaInCarico = presa;
+export function isADR(ordine) {
+  normalizzaOrdine(ordine);
+  return ordine.tappe.some((t) => (t.righe || []).some((r) => r.pericoloso || (r.adr && (r.adr.un || r.adr.classe))));
+}
+
+export function applicaPresaInCarico(ordine, tappaIndex, presa, now = new Date()) {
+  normalizzaOrdine(ordine);
+  if (ordine.tappe[tappaIndex]) ordine.tappe[tappaIndex].presaInCarico = presa;
   if (presa && presa.confermata) {
     const cur = STATI.indexOf(ordine.stato);
     const target = STATI.indexOf('In trasporto');
     if (cur >= 0 && cur < target) {
       ordine.stato = 'In trasporto';
       ordine.timeline = (ordine.timeline || []).concat({
-        stato: 'In trasporto',
-        ts: now.toISOString(),
-        operatore: presa.firmaAutista || presa.compilataDa,
+        stato: 'In trasporto', ts: now.toISOString(), operatore: presa.firmaAutista || presa.compilataDa,
       });
     }
   }
