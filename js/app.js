@@ -65,6 +65,10 @@ function buildSidebar() {
   if (can('anagrafiche')) {
     appendFolder('Anagrafiche', svg('anagrafiche'), ANAGRAFICHE_ENTITIES.map((e) => navItem(SCHEMAS[e].label, '', current === e, () => selectEntity(e))));
     appendFolder('Veicoli', svg('veicoli'), VEICOLI_ENTITIES.map((e) => navItem(SCHEMAS[e].label, '', current === e, () => selectEntity(e))));
+    appendFolder('Trasporti', svg('tipologie'), [
+      navItem('Rifiuti', '', current === 'tip_rifiuti', () => renderTipologie('rifiuti')),
+      navItem('Trasporti', '', current === 'tip_trasporto', () => renderTipologie('trasporto')),
+    ]);
   }
   if (can('scadenzario')) {
     const overdue = getScadenze().filter((r) => r.stato !== 'ok').length;
@@ -120,6 +124,34 @@ function renderList(entity) {
   view.append(head, panel);
 }
 
+function renderTipologie(categoria) {
+  current = 'tip_' + categoria; buildSidebar();
+  const label = categoria === 'rifiuti' ? 'Rifiuti' : 'Trasporti';
+  breadcrumb.innerHTML = `Trasporti / <b>${label}</b>`;
+  const schema = SCHEMAS.tipologie;
+  const rows = list('tipologie').filter((t) => t.categoria === categoria);
+  const table = document.createElement('table');
+  table.innerHTML = `<thead><tr>${schema.listColumns.map((c) => `<th>${labelOf(schema, c)}</th>`).join('')}<th></th></tr></thead>`;
+  const tbody = document.createElement('tbody');
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = schema.listColumns.map((c) => `<td>${fmt(r[c])}</td>`).join('');
+    const td = document.createElement('td');
+    td.append(
+      btn('Modifica', () => renderForm('tipologie', r)),
+      btn('Elimina', () => { if (confirm('Eliminare?')) { remove('tipologie', r.id); renderTipologie(categoria); } }),
+    );
+    tr.append(td); tbody.append(tr);
+  }
+  table.append(tbody);
+  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = `Trasporti — ${label}`;
+  const nuovo = btn('+', () => renderForm('tipologie', { categoria })); nuovo.className = 'btn btn-primary btn-add';
+  nuovo.title = 'Nuova tipologia'; head.append(nuovo);
+  const panel = document.createElement('div'); panel.className = 'panel'; panel.append(table);
+  view.innerHTML = '';
+  view.append(head, panel);
+}
+
 function labelOf(schema, key) {
   const f = schema.fields.find((x) => x.key === key);
   return f ? f.label : key;
@@ -132,7 +164,7 @@ function renderForm(entity, record) {
   for (const f of schema.fields) form.append(fieldNode(f, record[f.key], entity));
   const save_ = btn('Salva', null, false); save_.type = 'submit'; save_.className = 'btn btn-primary';
   const actions = document.createElement('div'); actions.className = 'form-actions';
-  actions.append(save_, btn('Annulla', () => selectEntity(entity)));
+  actions.append(save_, btn('Annulla', () => { if (entity === 'tipologie') renderTipologie(record.categoria || 'rifiuti'); else selectEntity(entity); }));
   form.append(actions);
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -149,7 +181,8 @@ function renderForm(entity, record) {
       return;
     }
     save(entity, data);
-    selectEntity(entity);
+    if (entity === 'tipologie') renderTipologie(data.categoria || 'rifiuti');
+    else selectEntity(entity);
   });
   view.innerHTML = '';
   view.append(form);
