@@ -69,6 +69,8 @@ export function showDetail(id) {
   const trat = trId ? getById('trattori', trId) : null;
   const rim = o.rimorchioId ? getById('rimorchi', o.rimorchioId) : null;
   meta.textContent += ` · Trattore: ${esc(trat ? trat.targa : '—')}${rim ? ' + Rimorchio ' + esc(rim.targa) : ''}`;
+  const tip = o.tipologiaId ? getById('tipologie', o.tipologiaId) : null;
+  if (tip) meta.textContent += ` · Tipologia: ${esc(tip.nome)}`;
 
   const stack = document.createElement('div'); stack.className = 'stack';
 
@@ -251,6 +253,7 @@ export function showForm(categoria, id) {
     selectField('Trattore', o.trattoreId || o.veicoloId, list('trattori').map((t) => [t.id, t.targa]), (x) => { o.trattoreId = x; renderWarns(); }),
     selectField('Rimorchio (opzionale)', o.rimorchioId, list('rimorchi').map((r) => [r.id, r.targa]), (x) => { o.rimorchioId = x; }),
     selectField('Autista', o.autistaId, list('personale').map((p) => [p.id, p.nominativo]), (x) => { o.autistaId = x; renderWarns(); }),
+    selectField('Tipologia (trasporti)', o.tipologiaId, list('tipologie').filter((tp) => tp.attivo).map((tp) => [tp.id, `${tp.nome} (${tp.categoria})`]), (x) => { o.tipologiaId = x; }),
     field('Data/ora trasporto', o.dataOraTrasporto, (x) => { o.dataOraTrasporto = x; renderWarns(); }, 'datetime-local'),
     field('Note', o.note, (x) => { o.note = x; }),
   );

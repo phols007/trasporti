@@ -48,9 +48,15 @@
     { "id": "u-mario", "username": "mario", "password": "mario", "ruolo": "autista", "nome": "Mario Rossi", "autistaId": "p1" },
     { "id": "u-luca", "username": "luca", "password": "luca", "ruolo": "autista", "nome": "Luca Bianchi", "autistaId": "p2" }
   ],
+  "tr_tipologie": [
+    { "id": "tp1", "nome": "Trasporto rifiuti speciali", "categoria": "rifiuti", "descrizione": "Rifiuti pericolosi su gomma", "tariffaBase": "250", "modalita": "a viaggio", "requisiti": "ADR, Albo cat. 5", "attivo": true },
+    { "id": "tp2", "nome": "Rifiuti non pericolosi", "categoria": "rifiuti", "descrizione": "", "tariffaBase": "150", "modalita": "a viaggio", "requisiti": "Albo cat. 4", "attivo": true },
+    { "id": "tp3", "nome": "Merci pallettizzate", "categoria": "trasporto", "descrizione": "Pallet/colli", "tariffaBase": "1.20", "modalita": "a km", "requisiti": "", "attivo": true },
+    { "id": "tp4", "nome": "Trasporto cisterna", "categoria": "trasporto", "descrizione": "Liquidi alimentari", "tariffaBase": "300", "modalita": "a viaggio", "requisiti": "cisterna certificata", "attivo": false }
+  ],
   "tr_ordini": [
     {
-      "id": "o1", "numero": "OL-0001", "categoria": "rifiuti", "stato": "In trasporto", "dataCreazione": "2026-06-15T09:00:00",
+      "id": "o1", "numero": "OL-0001", "categoria": "rifiuti", "stato": "In trasporto", "dataCreazione": "2026-06-15T09:00:00", "tipologiaId": "tp1",
       "destinatario": { "rifId": "d1", "denominazione": "EcoSmaltimenti SpA" },
       "trattoreId": "v1", "rimorchioId": "rim1", "autistaId": "p1", "dataOraTrasporto": "2026-07-01T08:00",
       "note": "Ritiro mattutino, accesso da retro.",
@@ -137,7 +143,7 @@
       ]
     },
     {
-      "id": "o5", "numero": "OL-0005", "categoria": "trasporto", "stato": "Confermato", "dataCreazione": "2026-06-18T09:00:00",
+      "id": "o5", "numero": "OL-0005", "categoria": "trasporto", "stato": "Confermato", "dataCreazione": "2026-06-18T09:00:00", "tipologiaId": "tp3",
       "destinatario": { "rifId": "d2", "denominazione": "Recupero Metalli Srl" },
       "trattoreId": "v2", "rimorchioId": "rim1", "autistaId": "p2", "dataOraTrasporto": "2026-07-04T07:30", "note": "Consegna pallet",
       "vettore": { "nominativo": "", "piva": "", "targa": "" },
