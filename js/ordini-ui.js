@@ -17,26 +17,28 @@ function anagrafiche() {
   return { azienda: getAzienda(), trattori: list('trattori'), personale: list('personale'), destinatari: list('destinatari') };
 }
 
-export function showList(filterAutistaId) {
-  crumb().innerHTML = filterAutistaId ? 'Autista / <b>I miei ordini</b>' : 'Ordini / <b>Elenco</b>';
-  const ordini = list('ordini').filter((o) => !filterAutistaId || o.autistaId === filterAutistaId);
-  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = 'Ordini';
-  const nuovo = document.createElement('button'); nuovo.className = 'btn btn-primary'; nuovo.textContent = '+ Nuovo ordine';
-  nuovo.addEventListener('click', () => showForm(null));
+export function showList(filterAutistaId, categoria) {
+  const ordini = list('ordini').map((o) => normalizzaOrdine(o))
+    .filter((o) => (!filterAutistaId || o.autistaId === filterAutistaId) && (!categoria || o.categoria === categoria));
+  const titolo = categoria === 'trasporto' ? 'Trasporti' : categoria === 'rifiuti' ? 'Rifiuti' : 'I miei ordini';
+  crumb().innerHTML = `Trasporti / <b>${titolo}</b>`;
   const autistaMode = !!filterAutistaId;
+  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = titolo;
+  const nuovo = document.createElement('button'); nuovo.className = 'btn btn-primary';
+  nuovo.textContent = categoria === 'trasporto' ? '+ Nuovo trasporto' : '+ Nuovo rifiuti';
+  nuovo.addEventListener('click', () => showForm(categoria || 'rifiuti', null));
   const table = document.createElement('table');
   table.innerHTML = '<thead><tr><th>Numero</th><th>Cliente</th><th>Data</th><th>Righe</th><th>Stato</th>'
-    + (autistaMode ? '<th>Prese</th>' : '') + '</tr></thead>';
+    + (autistaMode ? '<th>Categoria</th><th>Prese</th>' : '') + '</tr></thead>';
   const tb = document.createElement('tbody');
   for (const o of ordini) {
-    normalizzaOrdine(o);
     const tr = document.createElement('tr'); tr.className = 'linkrow';
     const t0 = (o.tappe && o.tappe[0]) || {};
     const cliente = ((t0.cliente && t0.cliente.denominazione) || '') + (o.tappe && o.tappe.length > 1 ? ` (+${o.tappe.length - 1})` : '');
     const prese = o.tappe.filter((t) => t.presaInCarico && t.presaInCarico.confermata).length;
-    const presaCol = autistaMode ? `<td>prese ${prese}/${o.tappe.length}</td>` : '';
+    const extraCols = autistaMode ? `<td><span class="pill">${esc(o.categoria)}</span></td><td>prese ${prese}/${o.tappe.length}</td>` : '';
     tr.innerHTML = `<td>${esc(o.numero)}</td><td>${esc(cliente)}</td><td>${esc((o.dataCreazione || '').slice(0, 10))}</td>`
-      + `<td>${summary(o).tipologie}</td><td><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span></td>` + presaCol;
+      + `<td>${summary(o).tipologie}</td><td><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span></td>` + extraCols;
     tr.addEventListener('click', () => showDetail(o.id));
     tb.append(tr);
   }
@@ -56,7 +58,7 @@ export function showDetail(id) {
   const v = view(); v.innerHTML = '';
 
   const titleRow = document.createElement('div'); titleRow.className = 'title-row';
-  titleRow.innerHTML = `<h2># ${esc(o.numero)}</h2><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span>`;
+  titleRow.innerHTML = `<h2># ${esc(o.numero)}</h2><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span> <span class="pill">${esc(o.categoria)}</span>`;
   const meta = document.createElement('div'); meta.className = 'ord-meta';
   const t0 = (o.tappe && o.tappe[0]) || {};
   meta.textContent = `${esc((o.dataOraTrasporto || '').replace('T', ' '))} · Operatore: ${esc((o.timeline?.[o.timeline.length - 1] || {}).operatore)}`;
@@ -82,12 +84,21 @@ export function showDetail(id) {
     h.textContent = `Tappa ${ti + 1} — ${(tappa.cliente && tappa.cliente.denominazione) || ''}${tappa.punto ? ' · ' + tappa.punto : ''}`;
     const panel = document.createElement('div'); panel.className = 'panel';
     const tbl = document.createElement('table');
-    tbl.innerHTML = '<thead><tr><th>EER</th><th>Descrizione</th><th>Pericoloso</th><th>Qtà</th><th>Colli</th></tr></thead>';
     const tb = document.createElement('tbody');
-    for (const r of (tappa.righe || [])) {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${esc(r.codiceEER)}</td><td>${esc(r.descrizione)}</td><td>${r.pericoloso ? '<span class="pill pill-scaduto">sì</span>' : ''}</td><td>${esc(r.qtaStimata)}</td><td>${esc(r.colli)}</td>`;
-      tb.append(tr);
+    if (o.categoria === 'trasporto') {
+      tbl.innerHTML = '<thead><tr><th>Descrizione</th><th>Colli</th><th>Peso</th><th>Volume</th></tr></thead>';
+      for (const r of (tappa.righe || [])) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${esc(r.descrizione)}</td><td>${esc(r.colli)}</td><td>${esc(r.peso)}</td><td>${esc(r.volume)}</td>`;
+        tb.append(tr);
+      }
+    } else {
+      tbl.innerHTML = '<thead><tr><th>EER</th><th>Descrizione</th><th>Pericoloso</th><th>Qtà</th><th>Colli</th></tr></thead>';
+      for (const r of (tappa.righe || [])) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${esc(r.codiceEER)}</td><td>${esc(r.descrizione)}</td><td>${r.pericoloso ? '<span class="pill pill-scaduto">sì</span>' : ''}</td><td>${esc(r.qtaStimata)}</td><td>${esc(r.colli)}</td>`;
+        tb.append(tr);
+      }
     }
     tbl.append(tb); panel.append(tbl);
     const presa = tappa.presaInCarico;
@@ -102,20 +113,22 @@ export function showDetail(id) {
   });
 
   const idoneita = document.createElement('div');
-  const ih = document.createElement('div'); ih.className = 'section-head'; ih.textContent = 'Idoneità';
-  const ip = document.createElement('div'); ip.className = 'panel';
-  if (!warns.length) ip.innerHTML = '<div class="warn"><span class="dot" style="background:var(--accent)"></span><span>Nessun rilievo.</span></div>';
-  else {
-    for (const w of warns) {
-      const row = document.createElement('div'); row.className = 'warn';
-      row.innerHTML = `<span class="dot ${w.level}"></span><span>${esc(w.msg)}</span>`;
-      ip.append(row);
+  if (o.categoria !== 'trasporto') {
+    const ih = document.createElement('div'); ih.className = 'section-head'; ih.textContent = 'Idoneità';
+    const ip = document.createElement('div'); ip.className = 'panel';
+    if (!warns.length) ip.innerHTML = '<div class="warn"><span class="dot" style="background:var(--accent)"></span><span>Nessun rilievo.</span></div>';
+    else {
+      for (const w of warns) {
+        const row = document.createElement('div'); row.className = 'warn';
+        row.innerHTML = `<span class="dot ${w.level}"></span><span>${esc(w.msg)}</span>`;
+        ip.append(row);
+      }
+      const note = document.createElement('div'); note.className = 'ord-meta'; note.style.margin = '0.4rem 0 0';
+      note.textContent = "I rilievi non bloccano l'ordine: informano l'operatore.";
+      ip.append(note);
     }
-    const note = document.createElement('div'); note.className = 'ord-meta'; note.style.margin = '0.4rem 0 0';
-    note.textContent = "I rilievi non bloccano l'ordine: informano l'operatore.";
-    ip.append(note);
+    idoneita.append(ih, ip);
   }
-  idoneita.append(ih, ip);
 
   const statoBox = document.createElement('div');
   const sh = document.createElement('div'); sh.className = 'section-head'; sh.textContent = "Stato dell'ordine";
@@ -145,9 +158,9 @@ export function showDetail(id) {
     actions.append(b);
   }
   const edit = document.createElement('button'); edit.className = 'btn'; edit.textContent = 'Modifica';
-  edit.addEventListener('click', () => showForm(o.id));
+  edit.addEventListener('click', () => showForm(o.categoria, o.id));
   const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Elimina';
-  del.addEventListener('click', () => { if (confirm('Eliminare ordine?')) { remove('ordini', o.id); showList(); } });
+  del.addEventListener('click', () => { if (confirm('Eliminare ordine?')) { remove('ordini', o.id); showList(null, o.categoria); } });
   actions.append(edit, del);
   sp.append(actions);
 
@@ -165,14 +178,17 @@ function changeStato(o, stato) {
   showDetail(o.id);
 }
 
-export function showForm(id) {
+export function showForm(categoria, id) {
   const existing = id ? getById('ordini', id) : null;
+  if (existing) normalizzaOrdine(existing);
+  const cat = existing ? existing.categoria : (categoria || 'rifiuti');
   const o = existing
     ? JSON.parse(JSON.stringify(existing))
-    : { numero: nextNumero(list('ordini')), stato: 'Bozza', destinatario: {}, tappe: [] };
+    : { numero: nextNumero(list('ordini')), categoria: cat, stato: 'Bozza', destinatario: {}, tappe: [] };
+  o.categoria = cat;
   if (!o.tappe) normalizzaOrdine(o);
   if (!o.tappe.length) o.tappe = [emptyTappa()];
-  crumb().innerHTML = `Ordini / <b>${esc(o.numero)}</b>`;
+  crumb().innerHTML = `Trasporti / <b>${esc(o.numero)}</b>`;
 
   const v = view(); v.innerHTML = '';
   const form = document.createElement('form');
@@ -196,6 +212,7 @@ export function showForm(id) {
   fsWarn.innerHTML = '<legend>Idoneità</legend>';
   const warnBox = document.createElement('div');
   function renderWarns() {
+    if (o.categoria === 'trasporto') { warnBox.innerHTML = ''; return; }
     const probe = { ...o, dataCreazione: o.dataCreazione || new Date().toISOString() };
     const warns = getWarnings(probe, { azienda: getAzienda(), trattori: list('trattori'), personale: list('personale'), destinatari: list('destinatari') });
     warnBox.innerHTML = '';
@@ -266,7 +283,31 @@ export function showForm(id) {
       eerWrap.append(eerInput, eerRes);
       const delTappa = document.createElement('button'); delTappa.type = 'button'; delTappa.className = 'btn'; delTappa.textContent = 'Rimuovi tappa';
       delTappa.onclick = () => { o.tappe.splice(ti, 1); if (!o.tappe.length) o.tappe.push(emptyTappa()); renderTappe(); renderWarns(); };
-      fs.append(righeList, addAnag, eerWrap, delTappa);
+      if (cat === 'trasporto') {
+        const merciList = document.createElement('div');
+        const renderMerci = () => {
+          merciList.innerHTML = '';
+          tappa.righe.forEach((r, ri) => {
+            const card = document.createElement('div'); card.className = 'panel'; card.style.marginBottom = '0.5rem';
+            card.append(
+              field('Descrizione merce', r.descrizione, (x) => { r.descrizione = x; }),
+              field('Colli', r.colli, (x) => { r.colli = x; }),
+              field('Peso', r.peso, (x) => { r.peso = x; }),
+              field('Volume', r.volume, (x) => { r.volume = x; }),
+              field('Note', r.note, (x) => { r.note = x; }),
+            );
+            const del = document.createElement('button'); del.type = 'button'; del.className = 'btn'; del.textContent = 'Rimuovi merce';
+            del.onclick = () => { tappa.righe.splice(ri, 1); renderMerci(); };
+            card.append(del); merciList.append(card);
+          });
+        };
+        renderMerci();
+        const addMerce = document.createElement('button'); addMerce.type = 'button'; addMerce.className = 'btn'; addMerce.textContent = '+ Aggiungi merce';
+        addMerce.onclick = () => { tappa.righe.push({ descrizione: '', colli: '', peso: '', volume: '', note: '' }); renderMerci(); };
+        fs.append(merciList, addMerce, delTappa);
+      } else {
+        fs.append(righeList, addAnag, eerWrap, delTappa);
+      }
       tappeBox.append(fs);
     });
   }
@@ -280,7 +321,7 @@ export function showForm(id) {
   const actions = document.createElement('div'); actions.className = 'form-actions';
   const salva = document.createElement('button'); salva.type = 'submit'; salva.className = 'btn btn-primary'; salva.textContent = 'Salva';
   const annulla = document.createElement('button'); annulla.type = 'button'; annulla.className = 'btn'; annulla.textContent = 'Annulla';
-  annulla.addEventListener('click', () => existing ? showDetail(existing.id) : showList());
+  annulla.addEventListener('click', () => existing ? showDetail(existing.id) : showList(null, cat));
   actions.append(salva, annulla);
 
   form.addEventListener('submit', (ev) => {
