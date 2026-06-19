@@ -71,9 +71,10 @@ function buildSidebar() {
     nav.append(navItem('Scadenzario', svg('scadenzario'), current === 'scadenzario', () => selectScadenzario(), overdue ? { badge: overdue } : {}));
   }
   if (can('ordini')) {
-    const og = document.createElement('div'); og.className = 'nav-group'; og.textContent = 'Trasporti'; nav.append(og);
-    nav.append(navItem('Trasporti', svg('ordini'), current === 'trasporti', () => selectCat('trasporti', 'trasporto')));
-    nav.append(navItem('Rifiuti', svg('rifiuti'), current === 'rifiutiord', () => selectCat('rifiutiord', 'rifiuti')));
+    appendFolder('Trasporti', svg('ordini'), [
+      navItem('Trasporti', '', current === 'trasporti', () => selectCat('trasporti', 'trasporto')),
+      navItem('Rifiuti', '', current === 'rifiutiord', () => selectCat('rifiutiord', 'rifiuti')),
+    ]);
   }
   if (can('mieiordini')) {
     appendFolder('Autista', svg('mieiordini'), [navItem('I miei ordini', '', current === 'mieiordini', () => selectMieiOrdini())]);

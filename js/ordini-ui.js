@@ -335,7 +335,8 @@ export function showForm(categoria, id) {
     showDetail(saved.id);
   });
 
-  form.append(fsHead, tappeBox, addTappa, fsWarn, actions);
+  const parts = cat === 'trasporto' ? [fsHead, tappeBox, addTappa, actions] : [fsHead, tappeBox, addTappa, fsWarn, actions];
+  form.append(...parts);
   v.append(form);
 }
 
