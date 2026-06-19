@@ -166,7 +166,26 @@ export function showDetail(id) {
 
   statoBox.append(sh, sp);
 
-  stack.append(sum, tappeWrap, idoneita, statoBox);
+  let trasportoBox = null;
+  if (o.categoria === 'trasporto') {
+    const v = o.vettore || {}; const t = o.tariffa || {};
+    const vettoreTxt = (v.nominativo || v.piva || v.targa)
+      ? [v.nominativo, v.piva, v.targa].filter(Boolean).map(esc).join(' · ')
+      : 'mezzo proprio';
+    const tariffaTxt = [t.imponibile ? '€ ' + esc(t.imponibile) : '', t.iva ? 'IVA ' + esc(t.iva) : '', t.modalita ? esc(t.modalita) : '']
+      .filter(Boolean).join(' · ') || '—';
+    trasportoBox = document.createElement('div');
+    const th = document.createElement('div'); th.className = 'section-head'; th.textContent = 'Dettaglio trasporto';
+    const tp = document.createElement('div'); tp.className = 'panel';
+    tp.innerHTML = `<div>Vettore: ${vettoreTxt}</div>`
+      + `<div>Tariffa: ${tariffaTxt}</div>`
+      + `<div>Riferimento: ${esc(o.riferimentoCliente) || '—'}</div>`
+      + `<div>Tipo servizio: ${esc(o.tipoServizio) || '—'}</div>`
+      + `<div>Consegna prevista: ${esc((o.consegnaPrevista || '').replace('T', ' ')) || '—'}</div>`;
+    trasportoBox.append(th, tp);
+  }
+
+  stack.append(sum, tappeWrap, ...(trasportoBox ? [trasportoBox] : []), idoneita, statoBox);
   v.append(titleRow, meta, stack);
 }
 
@@ -318,6 +337,40 @@ export function showForm(categoria, id) {
   renderWarns();
   fsWarn.append(warnBox);
 
+  let fsTrasporto = null;
+  if (cat === 'trasporto') {
+    o.vettore = o.vettore || {}; o.tariffa = o.tariffa || {};
+    fsTrasporto = document.createElement('fieldset');
+    fsTrasporto.innerHTML = '<legend>Dettagli trasporto</legend>';
+
+    const vfs = document.createElement('fieldset'); vfs.innerHTML = '<legend>Vettore (vuoto = mezzo proprio)</legend>';
+    vfs.append(
+      field('Nominativo', o.vettore.nominativo, (x) => { o.vettore.nominativo = x; }),
+      field('P.IVA', o.vettore.piva, (x) => { o.vettore.piva = x; }),
+      field('Targa esterna', o.vettore.targa, (x) => { o.vettore.targa = x; }),
+    );
+
+    const tfs = document.createElement('fieldset'); tfs.innerHTML = '<legend>Tariffa</legend>';
+    tfs.append(
+      field('Imponibile', o.tariffa.imponibile, (x) => { o.tariffa.imponibile = x; }),
+      field('IVA', o.tariffa.iva, (x) => { o.tariffa.iva = x; }),
+      selectField('Modalità', o.tariffa.modalita, [['a viaggio', 'a viaggio'], ['a peso', 'a peso'], ['a km', 'a km']], (x) => { o.tariffa.modalita = x; }),
+    );
+
+    // consegna prevista — datetime-local built manually
+    const cl = document.createElement('label'); cl.innerHTML = '<span>Consegna prevista</span>';
+    const ci = document.createElement('input'); ci.type = 'datetime-local'; ci.value = o.consegnaPrevista || '';
+    ci.addEventListener('input', () => { o.consegnaPrevista = ci.value; });
+    cl.append(ci);
+
+    fsTrasporto.append(
+      vfs, tfs,
+      field('Riferimento cliente / commessa', o.riferimentoCliente, (x) => { o.riferimentoCliente = x; }),
+      selectField('Tipo servizio', o.tipoServizio, [['completo', 'completo'], ['groupage', 'groupage'], ['espresso', 'espresso'], ['dedicato', 'dedicato']], (x) => { o.tipoServizio = x; }),
+      cl,
+    );
+  }
+
   const actions = document.createElement('div'); actions.className = 'form-actions';
   const salva = document.createElement('button'); salva.type = 'submit'; salva.className = 'btn btn-primary'; salva.textContent = 'Salva';
   const annulla = document.createElement('button'); annulla.type = 'button'; annulla.className = 'btn'; annulla.textContent = 'Annulla';
@@ -335,7 +388,10 @@ export function showForm(categoria, id) {
     showDetail(saved.id);
   });
 
-  const parts = cat === 'trasporto' ? [fsHead, tappeBox, addTappa, actions] : [fsHead, tappeBox, addTappa, fsWarn, actions];
+  const parts = [fsHead, tappeBox, addTappa];
+  if (cat !== 'trasporto') parts.push(fsWarn);
+  if (fsTrasporto) parts.push(fsTrasporto);
+  parts.push(actions);
   form.append(...parts);
   v.append(form);
 }
