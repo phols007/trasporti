@@ -100,6 +100,12 @@
           ]
         }
       ],
+      "consegna": {
+        "compilataDa": "Luca Bianchi", "ruoloCompilatore": "autista",
+        "dataOraConsegna": "2026-05-22T15:20", "esito": "accettata", "motivoEsito": "",
+        "righe": [ { "rif": "200301", "qtaAccettata": "295 kg" } ],
+        "note": "Consegna regolare.", "confermata": true, "firmaDestinatario": "Resp. impianto"
+      },
       "timeline": [
         { "stato": "Bozza", "ts": "2026-05-20T08:00:00", "operatore": "Mario" },
         { "stato": "Confermato", "ts": "2026-05-20T09:00:00", "operatore": "Mario" },

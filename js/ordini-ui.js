@@ -4,6 +4,7 @@ import { STATI, summary, nextNumero, nextStato, prevStato, normalizzaOrdine } fr
 import { getWarnings } from './idoneita.js';
 import { search } from './eer.js';
 import { openPresa } from './presa-ui.js';
+import { openConsegna } from './consegna-ui.js';
 
 let currentUser = null;
 export function setCurrentUser(u) { currentUser = u; }
@@ -135,6 +136,21 @@ export function showDetail(id) {
     idoneita.append(ih, ip);
   }
 
+  const consegna = o.consegna;
+  const consegnaBox = document.createElement('div');
+  const ch = document.createElement('div'); ch.className = 'section-head'; ch.textContent = 'Consegna a destino';
+  const cp = document.createElement('div'); cp.className = 'panel';
+  if (!consegna) {
+    cp.innerHTML = '<div class="ord-meta" style="margin:0">Non ancora consegnato.</div>';
+  } else {
+    const righe = (consegna.righe || []).map((r) => `${esc(r.rif)}: ${esc(r.qtaAccettata) || '—'}`).join(' · ');
+    cp.innerHTML = `<div><span class="pill pill-${esc(consegna.esito)}">${esc(consegna.esito)}</span>${consegna.motivoEsito ? ' — ' + esc(consegna.motivoEsito) : ''}</div>`
+      + `<div class="ord-meta" style="margin:0.4rem 0">${esc((consegna.dataOraConsegna || '').replace('T', ' '))} · accettate: ${righe}</div>`
+      + `${consegna.note ? `<div>Note: ${esc(consegna.note)}</div>` : ''}`
+      + `<div class="ord-meta" style="margin:0.4rem 0 0">Ricevuta da ${esc(consegna.firmaDestinatario)} · ${esc(consegna.compilataDa)} (${esc(consegna.ruoloCompilatore)})${consegna.confermata ? ' · confermata' : ' · bozza'}</div>`;
+  }
+  consegnaBox.append(ch, cp);
+
   const statoBox = document.createElement('div');
   const sh = document.createElement('div'); sh.className = 'section-head'; sh.textContent = "Stato dell'ordine";
   const sp = document.createElement('div'); sp.className = 'panel';
@@ -167,6 +183,11 @@ export function showDetail(id) {
   const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Elimina';
   del.addEventListener('click', () => { if (confirm('Eliminare ordine?')) { remove('ordini', o.id); showList(null); } });
   actions.append(edit, del);
+  if (STATI.indexOf(o.stato) >= STATI.indexOf('In trasporto')) {
+    const cbtn = document.createElement('button'); cbtn.className = 'btn'; cbtn.textContent = 'Consegna a destino';
+    cbtn.addEventListener('click', () => openConsegna(o, currentUser, () => showDetail(o.id)));
+    actions.append(cbtn);
+  }
   sp.append(actions);
 
   statoBox.append(sh, sp);
@@ -190,7 +211,7 @@ export function showDetail(id) {
     trasportoBox.append(th, tp);
   }
 
-  stack.append(sum, tappeWrap, ...(trasportoBox ? [trasportoBox] : []), idoneita, statoBox);
+  stack.append(sum, tappeWrap, ...(trasportoBox ? [trasportoBox] : []), idoneita, consegnaBox, statoBox);
   v.append(titleRow, meta, stack);
 }
 
