@@ -38,3 +38,12 @@ test('rifiuti HP is multiselect and key fields are required', () => {
   assert.equal(r.fields.find((f) => f.key === 'pericoloso').readonly, true);
   assert.ok(r.fields.find((f) => f.key === 'caratterizzazione' && f.type === 'group'));
 });
+
+test('tipologie schema has nome required + categoria select', () => {
+  const s = SCHEMAS.tipologie;
+  assert.ok(s);
+  assert.equal(s.fields.find((f) => f.key === 'nome').required, true);
+  const cat = s.fields.find((f) => f.key === 'categoria');
+  assert.deepEqual(cat.options, ['rifiuti', 'trasporto']);
+  assert.ok(s.fields.find((f) => f.key === 'attivo' && f.type === 'checkbox'));
+});

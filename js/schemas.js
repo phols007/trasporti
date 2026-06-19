@@ -162,4 +162,17 @@ export const SCHEMAS = {
       ] },
     ],
   },
+  tipologie: {
+    label: 'Trasporti',
+    listColumns: ['nome', 'tariffaBase'],
+    fields: [
+      { key: 'nome', label: 'Nome', type: 'text', required: true },
+      { key: 'categoria', label: 'Categoria', type: 'select', options: ['rifiuti', 'trasporto'] },
+      { key: 'descrizione', label: 'Descrizione', type: 'text' },
+      { key: 'tariffaBase', label: 'Tariffa base', type: 'text' },
+      { key: 'modalita', label: 'Modalità', type: 'select', options: ['a viaggio', 'a km', 'a peso'] },
+      { key: 'requisiti', label: 'Requisiti (ADR, cat. Albo, dotazioni)', type: 'text' },
+      { key: 'attivo', label: 'Attivo', type: 'checkbox' },
+    ],
+  },
 };

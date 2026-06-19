@@ -159,3 +159,10 @@ test('session save/get/clear', () => {
   clearSession();
   assert.deepEqual(getSession(), {});
 });
+
+test('tipologie uses generic CRUD', () => {
+  setBackend(memoryBackend());
+  const t = save('tipologie', { nome: 'Pallet', categoria: 'trasporto' });
+  assert.equal(list('tipologie')[0].nome, 'Pallet');
+  assert.equal(getById('tipologie', t.id).categoria, 'trasporto');
+});

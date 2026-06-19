@@ -11,6 +11,7 @@ export const KEYS = {
   settings: 'tr_settings',
   utenti: 'tr_utenti',
   session: 'tr_session',
+  tipologie: 'tr_tipologie',
 };
 
 let backend = (typeof localStorage !== 'undefined') ? localStorage : null;
