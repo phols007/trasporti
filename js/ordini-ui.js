@@ -20,31 +20,34 @@ function anagrafiche() {
 export function showList(filterAutistaId, categoria) {
   const ordini = list('ordini').map((o) => normalizzaOrdine(o))
     .filter((o) => (!filterAutistaId || o.autistaId === filterAutistaId) && (!categoria || o.categoria === categoria));
-  const titolo = categoria === 'trasporto' ? 'Trasporti' : categoria === 'rifiuti' ? 'Rifiuti' : 'I miei ordini';
-  crumb().innerHTML = `Trasporti / <b>${titolo}</b>`;
   const autistaMode = !!filterAutistaId;
+  const titolo = autistaMode ? 'I miei ordini' : 'Ordini di lavoro';
+  crumb().innerHTML = `<b>${titolo}</b>`;
   const head = document.createElement('div'); head.className = 'section-head'; head.textContent = titolo;
-  const nuovo = document.createElement('button'); nuovo.className = 'btn btn-primary';
-  nuovo.textContent = categoria === 'trasporto' ? '+ Nuovo trasporto' : '+ Nuovo rifiuti';
-  nuovo.addEventListener('click', () => showForm(categoria || 'rifiuti', null));
+  const nuovoWrap = document.createElement('div'); nuovoWrap.className = 'form-actions';
+  const nuovoRif = document.createElement('button'); nuovoRif.className = 'btn btn-primary'; nuovoRif.textContent = '+ Nuovo rifiuti';
+  nuovoRif.addEventListener('click', () => showForm('rifiuti', null));
+  const nuovoTra = document.createElement('button'); nuovoTra.className = 'btn'; nuovoTra.textContent = '+ Nuovo trasporto';
+  nuovoTra.addEventListener('click', () => showForm('trasporto', null));
+  nuovoWrap.append(nuovoRif, nuovoTra);
   const table = document.createElement('table');
-  table.innerHTML = '<thead><tr><th>Numero</th><th>Cliente</th><th>Data</th><th>Righe</th><th>Stato</th>'
-    + (autistaMode ? '<th>Categoria</th><th>Prese</th>' : '') + '</tr></thead>';
+  table.innerHTML = '<thead><tr><th>Numero</th><th>Categoria</th><th>Cliente</th><th>Data</th><th>Righe</th><th>Stato</th>'
+    + (autistaMode ? '<th>Prese</th>' : '') + '</tr></thead>';
   const tb = document.createElement('tbody');
   for (const o of ordini) {
     const tr = document.createElement('tr'); tr.className = 'linkrow';
     const t0 = (o.tappe && o.tappe[0]) || {};
     const cliente = ((t0.cliente && t0.cliente.denominazione) || '') + (o.tappe && o.tappe.length > 1 ? ` (+${o.tappe.length - 1})` : '');
     const prese = o.tappe.filter((t) => t.presaInCarico && t.presaInCarico.confermata).length;
-    const extraCols = autistaMode ? `<td><span class="pill">${esc(o.categoria)}</span></td><td>prese ${prese}/${o.tappe.length}</td>` : '';
-    tr.innerHTML = `<td>${esc(o.numero)}</td><td>${esc(cliente)}</td><td>${esc((o.dataCreazione || '').slice(0, 10))}</td>`
-      + `<td>${summary(o).tipologie}</td><td><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span></td>` + extraCols;
+    const preseCol = autistaMode ? `<td>prese ${prese}/${o.tappe.length}</td>` : '';
+    tr.innerHTML = `<td>${esc(o.numero)}</td><td><span class="pill">${esc(o.categoria)}</span></td><td>${esc(cliente)}</td><td>${esc((o.dataCreazione || '').slice(0, 10))}</td>`
+      + `<td>${summary(o).tipologie}</td><td><span class="pill ${statoClass(o.stato || 'Bozza')}">${esc(o.stato || 'Bozza')}</span></td>` + preseCol;
     tr.addEventListener('click', () => showDetail(o.id));
     tb.append(tr);
   }
   table.append(tb);
   const panel = document.createElement('div'); panel.className = 'panel'; panel.append(table);
-  const v = view(); v.innerHTML = ''; autistaMode ? v.append(head, panel) : v.append(head, nuovo, panel);
+  const v = view(); v.innerHTML = ''; autistaMode ? v.append(head, panel) : v.append(head, nuovoWrap, panel);
 }
 
 export function showDetail(id) {
@@ -160,7 +163,7 @@ export function showDetail(id) {
   const edit = document.createElement('button'); edit.className = 'btn'; edit.textContent = 'Modifica';
   edit.addEventListener('click', () => showForm(o.categoria, o.id));
   const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Elimina';
-  del.addEventListener('click', () => { if (confirm('Eliminare ordine?')) { remove('ordini', o.id); showList(null, o.categoria); } });
+  del.addEventListener('click', () => { if (confirm('Eliminare ordine?')) { remove('ordini', o.id); showList(null); } });
   actions.append(edit, del);
   sp.append(actions);
 
@@ -374,7 +377,7 @@ export function showForm(categoria, id) {
   const actions = document.createElement('div'); actions.className = 'form-actions';
   const salva = document.createElement('button'); salva.type = 'submit'; salva.className = 'btn btn-primary'; salva.textContent = 'Salva';
   const annulla = document.createElement('button'); annulla.type = 'button'; annulla.className = 'btn'; annulla.textContent = 'Annulla';
-  annulla.addEventListener('click', () => existing ? showDetail(existing.id) : showList(null, cat));
+  annulla.addEventListener('click', () => existing ? showDetail(existing.id) : showList(null));
   actions.append(salva, annulla);
 
   form.addEventListener('submit', (ev) => {

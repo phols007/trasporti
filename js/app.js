@@ -71,10 +71,7 @@ function buildSidebar() {
     nav.append(navItem('Scadenzario', svg('scadenzario'), current === 'scadenzario', () => selectScadenzario(), overdue ? { badge: overdue } : {}));
   }
   if (can('ordini')) {
-    appendFolder('Trasporti', svg('ordini'), [
-      navItem('Trasporti', '', current === 'trasporti', () => selectCat('trasporti', 'trasporto')),
-      navItem('Rifiuti', '', current === 'rifiutiord', () => selectCat('rifiutiord', 'rifiuti')),
-    ]);
+    nav.append(navItem('Ordini di lavoro', svg('ordini'), current === 'ordini', () => selectOrdini()));
   }
   if (can('mieiordini')) {
     appendFolder('Autista', svg('mieiordini'), [navItem('I miei ordini', '', current === 'mieiordini', () => selectMieiOrdini())]);
@@ -91,7 +88,7 @@ function selectEntity(e) {
   e === 'azienda' ? renderAzienda() : renderList(e);
 }
 function selectScadenzario() { current = 'scadenzario'; buildSidebar(); setBreadcrumb('Scadenzario'); renderScadenzario(); }
-function selectCat(key, categoria) { current = key; buildSidebar(); ordiniUI.showList(null, categoria); }
+function selectOrdini() { current = 'ordini'; buildSidebar(); ordiniUI.showList(null); }
 function selectUtenti() { current = 'utenti'; buildSidebar(); utentiUI.showUtenti(); }
 function selectMieiOrdini() { current = 'mieiordini'; buildSidebar(); ordiniUI.showList(activeUser && activeUser.autistaId); }
 
@@ -324,7 +321,7 @@ function currentUser() {
 
 function goToSection(sez) {
   if (sez === 'scadenzario') return selectScadenzario();
-  if (sez === 'ordini') return selectCat('rifiutiord', 'rifiuti');
+  if (sez === 'ordini') return selectOrdini();
   if (sez === 'utenti') return selectUtenti();
   if (sez === 'mieiordini') return selectMieiOrdini();
   return selectEntity('rifiuti');
