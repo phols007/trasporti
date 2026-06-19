@@ -51,37 +51,48 @@
   "tr_ordini": [
     {
       "id": "o1", "numero": "OL-0001", "stato": "In trasporto", "dataCreazione": "2026-06-15T09:00:00",
-      "puntoRitiro": "Via Esempio 12, Milano",
-      "cliente": { "rifId": "c1", "denominazione": "Officina Rossi Srl", "unitaLocale": "Milano" },
       "destinatario": { "rifId": "d1", "denominazione": "EcoSmaltimenti SpA" },
       "trattoreId": "v1", "rimorchioId": "rim1", "autistaId": "p1", "dataOraTrasporto": "2026-07-01T08:00",
       "note": "Ritiro mattutino, accesso da retro.",
-      "righe": [
-        { "source": "anagrafica", "rifiutoId": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "3509", "classe": "9" }, "qtaStimata": "200 kg", "colli": "4", "imballaggio": "fusti" },
-        { "source": "eer", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "120 kg", "colli": "2", "imballaggio": "bancale" }
+      "tappe": [
+        {
+          "cliente": { "rifId": "c1", "denominazione": "Officina Rossi Srl" }, "punto": "Via Esempio 12, Milano", "note": "",
+          "righe": [
+            { "source": "anagrafica", "rifiutoId": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "3509", "classe": "9" }, "qtaStimata": "200 kg", "colli": "4", "imballaggio": "fusti" }
+          ],
+          "presaInCarico": {
+            "compilataDa": "Mario Rossi", "ruoloCompilatore": "autista",
+            "dataOraRitiro": "2026-07-01T08:05", "esito": "accettato", "motivoEsito": "",
+            "note": "Ritiro regolare.",
+            "righe": [ { "codiceEER": "150110", "qtaEffettiva": "205 kg" } ],
+            "confermata": true, "firmaAutista": "Mario Rossi"
+          }
+        },
+        {
+          "cliente": { "rifId": "c3", "denominazione": "Supermercato Centro" }, "punto": "Piazza Mercato 3, Bergamo", "note": "",
+          "righe": [
+            { "source": "eer", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "120 kg", "colli": "2", "imballaggio": "bancale" }
+          ]
+        }
       ],
       "timeline": [
         { "stato": "Bozza", "ts": "2026-06-15T09:00:00", "operatore": "Mario" },
         { "stato": "Confermato", "ts": "2026-06-15T10:30:00", "operatore": "Mario" },
         { "stato": "In trasporto", "ts": "2026-07-01T08:00:00", "operatore": "Mario" }
-      ],
-      "presaInCarico": {
-        "compilataDa": "Mario Rossi", "ruoloCompilatore": "autista",
-        "dataOraRitiro": "2026-07-01T08:05", "esito": "accettato", "motivoEsito": "",
-        "note": "Ritiro regolare.",
-        "righe": [ { "codiceEER": "150110", "qtaEffettiva": "205 kg" }, { "codiceEER": "200301", "qtaEffettiva": "118 kg" } ],
-        "confermata": true, "firmaAutista": "Mario Rossi"
-      }
+      ]
     },
     {
       "id": "o2", "numero": "OL-0002", "stato": "Concluso", "dataCreazione": "2026-05-20T08:00:00",
-      "puntoRitiro": "Piazza Mercato 3, Bergamo",
-      "cliente": { "rifId": "c3", "denominazione": "Supermercato Centro", "unitaLocale": "Bergamo" },
       "destinatario": { "rifId": "d1", "denominazione": "EcoSmaltimenti SpA" },
       "trattoreId": "v2", "autistaId": "p2", "dataOraTrasporto": "2026-05-22T07:00",
       "note": "",
-      "righe": [
-        { "source": "anagrafica", "rifiutoId": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "300 kg", "colli": "6", "imballaggio": "cassoni" }
+      "tappe": [
+        {
+          "cliente": { "rifId": "c3", "denominazione": "Supermercato Centro" }, "punto": "Piazza Mercato 3, Bergamo", "note": "",
+          "righe": [
+            { "source": "anagrafica", "rifiutoId": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "300 kg", "colli": "6", "imballaggio": "cassoni" }
+          ]
+        }
       ],
       "timeline": [
         { "stato": "Bozza", "ts": "2026-05-20T08:00:00", "operatore": "Mario" },
@@ -92,13 +103,16 @@
     },
     {
       "id": "o3", "numero": "OL-0003", "stato": "Confermato", "dataCreazione": "2026-06-16T11:00:00",
-      "puntoRitiro": "Via Officine 8, Monza",
-      "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi", "unitaLocale": "Monza" },
       "destinatario": { "rifId": "d2", "denominazione": "Recupero Metalli Srl" },
       "trattoreId": "v3", "autistaId": "p3", "dataOraTrasporto": "2026-07-03T09:30",
       "note": "Carico batterie esauste, usare DPI.",
-      "righe": [
-        { "source": "anagrafica", "rifiutoId": "r3", "codiceEER": "160601", "descrizione": "Batterie al piombo", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "2794", "classe": "8" }, "qtaStimata": "150 kg", "colli": "3", "imballaggio": "bancale ADR" }
+      "tappe": [
+        {
+          "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi" }, "punto": "Via Officine 8, Monza", "note": "",
+          "righe": [
+            { "source": "anagrafica", "rifiutoId": "r3", "codiceEER": "160601", "descrizione": "Batterie al piombo", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "2794", "classe": "8" }, "qtaStimata": "150 kg", "colli": "3", "imballaggio": "bancale ADR" }
+          ]
+        }
       ],
       "timeline": [
         { "stato": "Bozza", "ts": "2026-06-16T11:00:00", "operatore": "Mario" },
@@ -107,13 +121,16 @@
     },
     {
       "id": "o4", "numero": "OL-0004", "stato": "Bozza", "dataCreazione": "2026-06-17T08:30:00",
-      "puntoRitiro": "Via Officine 8, Monza",
-      "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi", "unitaLocale": "Monza" },
       "destinatario": { "rifId": "d2", "denominazione": "Recupero Metalli Srl" },
       "trattoreId": "v2", "autistaId": "p2", "dataOraTrasporto": "2026-07-05T10:00",
       "note": "",
-      "righe": [
-        { "source": "anagrafica", "rifiutoId": "r4", "codiceEER": "170405", "descrizione": "Ferro e acciaio", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "500 kg", "colli": "1", "imballaggio": "sfuso" }
+      "tappe": [
+        {
+          "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi" }, "punto": "Via Officine 8, Monza", "note": "",
+          "righe": [
+            { "source": "anagrafica", "rifiutoId": "r4", "codiceEER": "170405", "descrizione": "Ferro e acciaio", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "500 kg", "colli": "1", "imballaggio": "sfuso" }
+          ]
+        }
       ],
       "timeline": [
         { "stato": "Bozza", "ts": "2026-06-17T08:30:00", "operatore": "Mario" }
