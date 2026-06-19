@@ -64,3 +64,18 @@ test('destinatario without the EER in its authorizations is attenzione', () => {
   const anagrafiche = { azienda: {}, destinatari: [{ id: 'd1', autorizzazioni: '200301 R13' }] };
   assert.ok(codes(getWarnings(ordine, anagrafiche, today)).includes('destinatario_eer'));
 });
+
+test('getWarnings aggregates lines across tappe', () => {
+  const ordine = {
+    dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20',
+    tappe: [
+      { righe: [{ codiceEER: '200301', pericoloso: false }] },
+      { righe: [{ codiceEER: '150110', pericoloso: true }] },
+    ],
+    destinatario: { rifId: 'd1' },
+  };
+  const anagrafiche = { azienda: {}, destinatari: [{ id: 'd1', autorizzazioni: '200301' }] };
+  const c = codes(getWarnings(ordine, anagrafiche, today));
+  assert.ok(c.includes('consulente_adr'));      // hazardous line in tappa 2
+  assert.ok(c.includes('destinatario_eer'));    // 150110 not authorized
+});

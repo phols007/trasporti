@@ -10,7 +10,8 @@ export function getWarnings(ordine, anagrafiche, today = new Date()) {
   const W = [];
   const add = (level, code, msg) => W.push({ level, code, msg });
 
-  const righe = ordine.righe || [];
+  const tappe = ordine.tappe || (ordine.righe ? [{ righe: ordine.righe }] : []);
+  const righe = tappe.flatMap((t) => t.righe || []);
   const hasPericoloso = righe.some((r) => r.pericoloso);
   const adr = righe.some((r) => r.pericoloso || (r.adr && (r.adr.un || r.adr.classe)));
   const refCreaz = new Date((ordine.dataCreazione || '').slice(0, 10) + 'T00:00:00');
