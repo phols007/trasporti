@@ -8,6 +8,7 @@ import { validate } from './validate.js';
 import * as loginUI from './login-ui.js';
 import { seedAdminIfEmpty, SEZIONI_RUOLO, puoVedere } from './auth.js';
 import * as utentiUI from './utenti-ui.js';
+import { contaRiferimenti } from './riferimenti.js';
 
 const ENTITIES = ['rifiuti', 'trattori', 'rimorchi', 'personale', 'clienti', 'destinatari', 'azienda'];
 const VEICOLI_ENTITIES = ['trattori', 'rimorchi'];
@@ -26,6 +27,11 @@ function btn(label, onClick, enabled = true) {
   b.textContent = label;
   if (enabled) b.addEventListener('click', onClick);
   return b;
+}
+
+function confermaElimina(entity, id) {
+  const n = contaRiferimenti(entity, id, list('ordini'), list('utenti'));
+  return confirm(n > 0 ? `Usato in ${n} elementi (ordini/account). Eliminare comunque?` : 'Eliminare?');
 }
 
 function navItem(label, icon, active, onClick, opts = {}) {
@@ -106,7 +112,7 @@ function renderList(entity) {
     const tr = document.createElement('tr');
     tr.innerHTML = schema.listColumns.map((c) => `<td>${fmt(r[c])}</td>`).join('');
     const td = document.createElement('td');
-    td.append(btn('Modifica', () => renderForm(entity, r)), btn('Elimina', () => { if (confirm('Eliminare?')) { remove(entity, r.id); selectEntity(entity); } }));
+    td.append(btn('Modifica', () => renderForm(entity, r)), btn('Elimina', () => { if (confermaElimina(entity, r.id)) { remove(entity, r.id); selectEntity(entity); } }));
     tr.append(td);
     if (entity === 'clienti') {
       tr.classList.add('linkrow');
@@ -139,7 +145,7 @@ function renderTipologie(categoria) {
     const td = document.createElement('td');
     td.append(
       btn('Modifica', () => renderForm('tipologie', r)),
-      btn('Elimina', () => { if (confirm('Eliminare?')) { remove('tipologie', r.id); renderTipologie(categoria); } }),
+      btn('Elimina', () => { if (confermaElimina('tipologie', r.id)) { remove('tipologie', r.id); renderTipologie(categoria); } }),
     );
     tr.append(td); tbody.append(tr);
   }
