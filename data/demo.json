@@ -64,20 +64,20 @@
         {
           "cliente": { "rifId": "c1", "denominazione": "Officina Rossi Srl" }, "punto": "Via Esempio 12, Milano", "note": "",
           "righe": [
-            { "source": "anagrafica", "rifiutoId": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "3509", "classe": "9" }, "qtaStimata": "200 kg", "colli": "4", "imballaggio": "fusti" }
+            { "source": "anagrafica", "rifiutoId": "r1", "codiceEER": "150110", "descrizione": "Imballaggi contaminati da sostanze pericolose", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "3509", "classe": "9" }, "qta": { "valore": 200, "unita": "kg" }, "colli": 4, "imballaggio": "fusti" }
           ],
           "presaInCarico": {
             "compilataDa": "Mario Rossi", "ruoloCompilatore": "autista",
             "dataOraRitiro": "2026-07-01T08:05", "esito": "accettato", "motivoEsito": "",
             "note": "Ritiro regolare.",
-            "righe": [ { "codiceEER": "150110", "qtaEffettiva": "205 kg" } ],
+            "righe": [ { "codiceEER": "150110", "qta": { "valore": 205, "unita": "kg" } } ],
             "confermata": true, "firmaAutista": "Mario Rossi"
           }
         },
         {
           "cliente": { "rifId": "c3", "denominazione": "Supermercato Centro" }, "punto": "Piazza Mercato 3, Bergamo", "note": "",
           "righe": [
-            { "source": "eer", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "120 kg", "colli": "2", "imballaggio": "bancale" }
+            { "source": "eer", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qta": { "valore": 120, "unita": "kg" }, "colli": 2, "imballaggio": "bancale" }
           ]
         }
       ],
@@ -96,13 +96,13 @@
         {
           "cliente": { "rifId": "c3", "denominazione": "Supermercato Centro" }, "punto": "Piazza Mercato 3, Bergamo", "note": "",
           "righe": [
-            { "source": "anagrafica", "rifiutoId": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "300 kg", "colli": "6", "imballaggio": "cassoni" }
+            { "source": "anagrafica", "rifiutoId": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qta": { "valore": 300, "unita": "kg" }, "colli": 6, "imballaggio": "cassoni" }
           ],
           "presaInCarico": {
             "compilataDa": "Luca Bianchi", "ruoloCompilatore": "autista",
             "dataOraRitiro": "2026-05-22T07:10", "esito": "accettato", "motivoEsito": "",
             "note": "Ritiro regolare.",
-            "righe": [ { "codiceEER": "200301", "qtaEffettiva": "295 kg" } ],
+            "righe": [ { "codiceEER": "200301", "qta": { "valore": 295, "unita": "kg" } } ],
             "confermata": true, "firmaAutista": "Luca Bianchi"
           }
         }
@@ -110,7 +110,7 @@
       "consegna": {
         "compilataDa": "Luca Bianchi", "ruoloCompilatore": "autista",
         "dataOraConsegna": "2026-05-22T15:20", "esito": "accettata", "motivoEsito": "",
-        "righe": [ { "rif": "200301", "qtaAccettata": "295 kg" } ],
+        "righe": [ { "rif": "200301", "qta": { "valore": 295, "unita": "kg" } } ],
         "note": "Consegna regolare.", "confermata": true, "firmaDestinatario": "Resp. impianto"
       },
       "timeline": [
@@ -129,7 +129,7 @@
         {
           "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi" }, "punto": "Via Officine 8, Monza", "note": "",
           "righe": [
-            { "source": "anagrafica", "rifiutoId": "r3", "codiceEER": "160601", "descrizione": "Batterie al piombo", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "2794", "classe": "8" }, "qtaStimata": "150 kg", "colli": "3", "imballaggio": "bancale ADR" }
+            { "source": "anagrafica", "rifiutoId": "r3", "codiceEER": "160601", "descrizione": "Batterie al piombo", "pericoloso": true, "statoFisico": "solido", "adr": { "un": "2794", "classe": "8" }, "qta": { "valore": 150, "unita": "kg" }, "colli": 3, "imballaggio": "bancale ADR" }
           ]
         }
       ],
@@ -147,7 +147,7 @@
         {
           "cliente": { "rifId": "c2", "denominazione": "Carrozzeria Bianchi" }, "punto": "Via Officine 8, Monza", "note": "",
           "righe": [
-            { "source": "anagrafica", "rifiutoId": "r4", "codiceEER": "170405", "descrizione": "Ferro e acciaio", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "500 kg", "colli": "1", "imballaggio": "sfuso" }
+            { "source": "anagrafica", "rifiutoId": "r4", "codiceEER": "170405", "descrizione": "Ferro e acciaio", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qta": { "valore": 500, "unita": "kg" }, "colli": 1, "imballaggio": "sfuso" }
           ]
         }
       ],
