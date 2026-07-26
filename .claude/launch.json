@@ -8,5 +8,6 @@
       "port": 8001,
       "autoPort": true
     }
-  ]
+  ],
+  "autoVerify": false
 }
