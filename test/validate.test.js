@@ -66,6 +66,6 @@ test('formato EER validato anche dentro un gruppo', () => {
 });
 
 test('gruppo valido non produce errori', () => {
-  const errs = validate(schemaConGruppo, { albo: { numero: 'CA 00181' }, rifiuto: { codiceEER: '150110' } });
+  const errs = validate(schemaConGruppo, { albo: { numero: 'MI012345' }, rifiuto: { codiceEER: '150110' } });
   assert.deepEqual(errs, []);
 });
