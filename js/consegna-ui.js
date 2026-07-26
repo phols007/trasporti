@@ -1,7 +1,7 @@
 // js/consegna-ui.js
 import { save } from './store.js';
-import { applicaConsegna, normalizzaOrdine } from './ordini.js';
-import { formattaQta, creaQta } from './quantita.js';
+import { applicaConsegna, normalizzaOrdine, qtaRitirateFlat } from './ordini.js';
+import { formattaQta, creaQta, scartoQta, formattaScarto } from './quantita.js';
 import { qtaField } from './qta-field.js';
 
 const view = () => document.getElementById('view');
@@ -15,6 +15,7 @@ export function openConsegna(ordine, utente, onDone) {
   const ruolo = utente && utente.ruolo === 'autista' ? 'autista' : 'ufficio';
   const nome = (utente && utente.nome) || '';
   const righeFlat = ordine.tappe.flatMap((t) => t.righe || []);
+  const ritirate = qtaRitirateFlat(ordine);
   const prev = ordine.consegna || {};
   const c = {
     compilataDa: nome, ruoloCompilatore: ruolo,
@@ -52,8 +53,17 @@ export function openConsegna(ordine, utente, onDone) {
 
   const righeBox = document.createElement('fieldset'); righeBox.innerHTML = '<legend>Quantità accettate a destino</legend>';
   righeFlat.forEach((r, i) => {
-    const etichetta = `${esc(r.codiceEER || r.descrizione)} (ritirata: ${esc(formattaQta(r.qta))})`;
-    righeBox.append(qtaField(etichetta, c.righe[i].qta, (q) => { c.righe[i].qta = q; }));
+    const etichetta = `${esc(r.codiceEER || r.descrizione)} (ritirata: ${esc(formattaQta(ritirate[i]))})`;
+    const hint = document.createElement('div'); hint.className = 'qta-scarto';
+    const aggiornaHint = () => {
+      const s = scartoQta(ritirate[i], c.righe[i].qta);
+      hint.textContent = formattaScarto(s);
+      hint.classList.toggle('incompatibile', !!(s && s.incompatibile));
+    };
+    const campo = qtaField(etichetta, c.righe[i].qta, (q) => { c.righe[i].qta = q; aggiornaHint(); });
+    campo.append(hint);
+    aggiornaHint();
+    righeBox.append(campo);
   });
 
   const note = field('Note consegna', c.note, 'text', (x) => { c.note = x; });

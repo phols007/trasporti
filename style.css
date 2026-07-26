@@ -81,6 +81,8 @@ form input[type="text"], form input[type="date"], form input[type="datetime-loca
 .qta-field { display: flex; gap: 0.5rem; }
 .qta-field input { flex: 1; }
 .qta-field select { flex: none; width: 6rem; }
+.qta-scarto { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+.qta-scarto.incompatibile { color: var(--rosso); }
 
 /* eer autocomplete */
 .eer-results { border: 1px solid var(--line); border-radius: 10px; max-height: 12rem; overflow: auto; margin-top: 0.25rem; }

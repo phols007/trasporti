@@ -1,7 +1,7 @@
 // js/presa-ui.js
 import { save } from './store.js';
 import { applicaPresaInCarico } from './ordini.js';
-import { formattaQta, creaQta } from './quantita.js';
+import { formattaQta, creaQta, scartoQta, formattaScarto } from './quantita.js';
 import { qtaField } from './qta-field.js';
 
 const view = () => document.getElementById('view');
@@ -54,7 +54,16 @@ export function openPresa(ordine, tappaIndex, utente, onDone) {
   const righeBox = document.createElement('fieldset'); righeBox.innerHTML = '<legend>Quantità effettive</legend>';
   (tappa.righe || []).forEach((r, i) => {
     const etichetta = `${esc(r.codiceEER || r.descrizione)} — ${esc(r.descrizione)} (stimata: ${esc(formattaQta(r.qta))})`;
-    righeBox.append(qtaField(etichetta, p.righe[i].qta, (q) => { p.righe[i].qta = q; }));
+    const hint = document.createElement('div'); hint.className = 'qta-scarto';
+    const aggiornaHint = () => {
+      const s = scartoQta(r.qta, p.righe[i].qta);
+      hint.textContent = formattaScarto(s);
+      hint.classList.toggle('incompatibile', !!(s && s.incompatibile));
+    };
+    const campo = qtaField(etichetta, p.righe[i].qta, (q) => { p.righe[i].qta = q; aggiornaHint(); });
+    campo.append(hint);
+    aggiornaHint();
+    righeBox.append(campo);
   });
 
   const note = field('Note ritiro', p.note, 'text', (x) => { p.note = x; });
