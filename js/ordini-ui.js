@@ -5,6 +5,8 @@ import { getWarnings } from './idoneita.js';
 import { search } from './eer.js';
 import { openPresa } from './presa-ui.js';
 import { openConsegna } from './consegna-ui.js';
+import { creaQta, formattaQta } from './quantita.js';
+import { qtaField } from './qta-field.js';
 
 let currentUser = null;
 export function setCurrentUser(u) { currentUser = u; }
@@ -108,7 +110,7 @@ export function showDetail(id) {
       tbl.innerHTML = '<thead><tr><th>EER</th><th>Descrizione</th><th>Pericoloso</th><th>Qtà</th><th>Colli</th></tr></thead>';
       for (const r of (tappa.righe || [])) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${esc(r.codiceEER)}</td><td>${esc(r.descrizione)}</td><td>${r.pericoloso ? '<span class="pill pill-scaduto">sì</span>' : ''}</td><td>${esc(r.qtaStimata)}</td><td>${esc(r.colli)}</td>`;
+        tr.innerHTML = `<td>${esc(r.codiceEER)}</td><td>${esc(r.descrizione)}</td><td>${r.pericoloso ? '<span class="pill pill-scaduto">sì</span>' : ''}</td><td>${esc(formattaQta(r.qta))}</td><td>${esc(r.colli)}</td>`;
         tb.append(tr);
       }
     }
@@ -157,7 +159,7 @@ export function showDetail(id) {
   if (!consegna) {
     cp.innerHTML = '<div class="ord-meta" style="margin:0">Non ancora consegnato.</div>';
   } else {
-    const righe = (consegna.righe || []).map((r) => `${esc(r.rif)}: ${esc(r.qtaAccettata) || '—'}`).join(' · ');
+    const righe = (consegna.righe || []).map((r) => `${esc(r.rif)}: ${esc(formattaQta(r.qta))}`).join(' · ');
     cp.innerHTML = `<div><span class="pill pill-${esc(consegna.esito)}">${esc(consegna.esito)}</span>${consegna.motivoEsito ? ' — ' + esc(consegna.motivoEsito) : ''}</div>`
       + `<div class="ord-meta" style="margin:0.4rem 0">${esc((consegna.dataOraConsegna || '').replace('T', ' '))} · accettate: ${righe}</div>`
       + `${consegna.note ? `<div>Note: ${esc(consegna.note)}</div>` : ''}`
@@ -320,8 +322,8 @@ export function showForm(categoria, id) {
           const card = document.createElement('div'); card.className = 'panel'; card.style.marginBottom = '0.5rem';
           card.innerHTML = `<strong>${esc(r.codiceEER || '—')}</strong> ${esc(r.descrizione || '')} ${r.pericoloso ? '<span class="pill pill-scaduto">pericoloso</span>' : ''}`;
           card.append(
-            field('Qtà stimata', r.qtaStimata, (x) => { r.qtaStimata = x; }),
-            field('Colli', r.colli, (x) => { r.colli = x; }),
+            qtaField('Quantità', r.qta, (q) => { r.qta = q; }),
+            field('Colli', r.colli, (x) => { r.colli = x === '' ? null : Number(x); }, 'number'),
             field('Imballaggio', r.imballaggio, (x) => { r.imballaggio = x; }),
           );
           const del = document.createElement('button'); del.type = 'button'; del.className = 'btn'; del.textContent = 'Rimuovi riga';
@@ -332,7 +334,7 @@ export function showForm(categoria, id) {
       renderRighe();
       const addAnag = selectField('Aggiungi da anagrafica Rifiuti', '', list('rifiuti').map((r) => [r.id, `${r.codiceEER} ${r.descrizione || ''}`]), (x) => {
         const r = getById('rifiuti', x); if (!r) return;
-        tappa.righe.push({ source: 'anagrafica', rifiutoId: r.id, codiceEER: r.codiceEER, descrizione: r.descrizione, pericoloso: !!r.pericoloso, statoFisico: r.statoFisico, adr: r.adr || {}, qtaStimata: '', colli: '', imballaggio: '' });
+        tappa.righe.push({ source: 'anagrafica', rifiutoId: r.id, codiceEER: r.codiceEER, descrizione: r.descrizione, pericoloso: !!r.pericoloso, statoFisico: r.statoFisico, adr: r.adr || {}, qta: creaQta(null, ''), colli: null, imballaggio: '' });
         renderRighe(); renderWarns();
       });
       const eerWrap = document.createElement('label'); eerWrap.innerHTML = '<span>Aggiungi da catalogo EER</span>';
@@ -342,7 +344,7 @@ export function showForm(categoria, id) {
         const m = search(eerInput.value); eerRes.innerHTML = ''; eerRes.hidden = m.length === 0;
         for (const e of m) {
           const opt = document.createElement('div'); opt.textContent = `${e.codice} — ${e.descrizione}${e.pericoloso ? ' *' : ''}`;
-          opt.onclick = () => { tappa.righe.push({ source: 'eer', codiceEER: e.codice, descrizione: e.descrizione, pericoloso: !!e.pericoloso, statoFisico: '', adr: {}, qtaStimata: '', colli: '', imballaggio: '' }); eerInput.value = ''; eerRes.hidden = true; renderRighe(); renderWarns(); };
+          opt.onclick = () => { tappa.righe.push({ source: 'eer', codiceEER: e.codice, descrizione: e.descrizione, pericoloso: !!e.pericoloso, statoFisico: '', adr: {}, qta: creaQta(null, ''), colli: null, imballaggio: '' }); eerInput.value = ''; eerRes.hidden = true; renderRighe(); renderWarns(); };
           eerRes.append(opt);
         }
       });
