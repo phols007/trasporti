@@ -15,7 +15,13 @@ const esc = (s) => String(s ?? '');
 const statoClass = (s) => 'pill-' + s.replace(/\s+/g, '-');
 
 function anagrafiche() {
-  return { azienda: getAzienda(), trattori: list('trattori'), personale: list('personale'), destinatari: list('destinatari') };
+  return {
+    azienda: getAzienda(),
+    trattori: list('trattori'),
+    rimorchi: list('rimorchi'),
+    personale: list('personale'),
+    destinatari: list('destinatari'),
+  };
 }
 
 export function showList(filterAutistaId, categoria) {
@@ -259,7 +265,7 @@ export function showForm(categoria, id) {
   function renderWarns() {
     if (o.categoria === 'trasporto') { warnBox.innerHTML = ''; return; }
     const probe = { ...o, dataCreazione: o.dataCreazione || new Date().toISOString() };
-    const warns = getWarnings(probe, { azienda: getAzienda(), trattori: list('trattori'), personale: list('personale'), destinatari: list('destinatari') });
+    const warns = getWarnings(probe, anagrafiche());
     warnBox.innerHTML = '';
     if (!warns.length) { warnBox.innerHTML = '<div class="warn"><span class="dot" style="background:var(--accent)"></span><span>Nessun rilievo.</span></div>'; return; }
     for (const w of warns) { const row = document.createElement('div'); row.className = 'warn'; row.innerHTML = `<span class="dot ${w.level}"></span><span>${esc(w.msg)}</span>`; warnBox.append(row); }

@@ -79,3 +79,64 @@ test('getWarnings aggregates lines across tappe', () => {
   assert.ok(c.includes('consulente_adr'));      // hazardous line in tappa 2
   assert.ok(c.includes('destinatario_eer'));    // 150110 not authorized
 });
+
+test('rimorchio con revisione scaduta è critico', () => {
+  const ordine = {
+    dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20',
+    righe: [{ codiceEER: '200301' }], trattoreId: 't1', rimorchioId: 'rim1',
+  };
+  const anagrafiche = {
+    azienda: {},
+    trattori: [{ id: 't1', targa: 'AB123CD', categoriaAlbo: '4', scadenze: { revisione: '2027-01-01' } }],
+    rimorchi: [{ id: 'rim1', targa: 'RM012AB', scadenze: { revisione: '2026-06-10' } }],
+  };
+  const w = getWarnings(ordine, anagrafiche, today);
+  const r = w.find((x) => x.code === 'rimorchio_scadenza');
+  assert.ok(r, 'atteso un avviso rimorchio_scadenza');
+  assert.equal(r.level, 'critico');
+  assert.match(r.msg, /RM012AB/);
+});
+
+test('scadenza mezzo entro 30 giorni è attenzione, non critico', () => {
+  const ordine = {
+    dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20',
+    righe: [{ codiceEER: '200301' }], trattoreId: 't1',
+  };
+  const anagrafiche = {
+    azienda: {},
+    trattori: [{ id: 't1', targa: 'AB123CD', categoriaAlbo: '4', scadenze: { revisione: '2026-06-25' } }],
+  };
+  const w = getWarnings(ordine, anagrafiche, today);
+  const r = w.find((x) => x.code === 'veicolo_scadenza_vicina');
+  assert.ok(r, 'atteso un avviso veicolo_scadenza_vicina');
+  assert.equal(r.level, 'attenzione');
+  assert.equal(w.some((x) => x.code === 'veicolo_scadenza'), false);
+});
+
+test('bollo scaduto è attenzione, non critico', () => {
+  const ordine = {
+    dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20',
+    righe: [{ codiceEER: '200301' }], trattoreId: 't1',
+  };
+  const anagrafiche = {
+    azienda: {},
+    trattori: [{ id: 't1', targa: 'AB123CD', categoriaAlbo: '4', scadenze: { bollo: '2026-05-01' } }],
+  };
+  const r = getWarnings(ordine, anagrafiche, today).find((x) => x.code === 'veicolo_bollo');
+  assert.ok(r, 'atteso un avviso veicolo_bollo');
+  assert.equal(r.level, 'attenzione');
+});
+
+test('ordine senza rimorchio non produce avvisi sul rimorchio', () => {
+  const ordine = {
+    dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20',
+    righe: [{ codiceEER: '200301' }], trattoreId: 't1',
+  };
+  const anagrafiche = {
+    azienda: {},
+    trattori: [{ id: 't1', categoriaAlbo: '4', scadenze: { revisione: '2027-01-01' } }],
+    rimorchi: [{ id: 'rim1', targa: 'RM012AB', scadenze: { revisione: '2020-01-01' } }],
+  };
+  const c = codes(getWarnings(ordine, anagrafiche, today));
+  assert.equal(c.some((x) => x.startsWith('rimorchio')), false);
+});

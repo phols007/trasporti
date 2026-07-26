@@ -5,8 +5,30 @@ function days(dateStr, today) {
   return Math.round((d - t) / 86400000);
 }
 
+function controllaMezzo(mezzo, tipo, refTrasp, add) {
+  if (!mezzo || !mezzo.scadenze) return;
+  const prefisso = tipo === 'rimorchio' ? 'rimorchio' : 'veicolo';
+  const soggetto = tipo === 'rimorchio' ? 'del rimorchio' : 'del trattore';
+  const targa = mezzo.targa ? ` ${mezzo.targa}` : '';
+  const documenti = tipo === 'rimorchio'
+    ? [['revisione', 'Revisione'], ['assicurazione', 'Assicurazione']]
+    : [['revisione', 'Revisione'], ['assicurazione', 'Assicurazione'], ['adr', 'ADR']];
+
+  for (const [chiave, etichetta] of documenti) {
+    const g = days(mezzo.scadenze[chiave], refTrasp);
+    if (g === null) continue;
+    if (g < 0) add('critico', `${prefisso}_scadenza`, `${etichetta} ${soggetto}${targa} scaduta alla data del trasporto.`);
+    else if (g <= 30) add('attenzione', `${prefisso}_scadenza_vicina`, `${etichetta} ${soggetto}${targa} in scadenza (${g} giorni).`);
+  }
+
+  const gb = days(mezzo.scadenze.bollo, refTrasp);
+  if (gb === null) return;
+  if (gb < 0) add('attenzione', `${prefisso}_bollo`, `Bollo ${soggetto}${targa} scaduto alla data del trasporto.`);
+  else if (gb <= 30) add('attenzione', `${prefisso}_bollo`, `Bollo ${soggetto}${targa} in scadenza (${gb} giorni).`);
+}
+
 export function getWarnings(ordine, anagrafiche, today = new Date()) {
-  const { azienda = {}, trattori = [], personale = [], destinatari = [] } = anagrafiche || {};
+  const { azienda = {}, trattori = [], rimorchi = [], personale = [], destinatari = [] } = anagrafiche || {};
   const W = [];
   const add = (level, code, msg) => W.push({ level, code, msg });
 
@@ -19,6 +41,7 @@ export function getWarnings(ordine, anagrafiche, today = new Date()) {
   const creazRef = ordine.dataCreazione ? refCreaz : today;
 
   const veicolo = trattori.find((t) => t.id === (ordine.trattoreId || ordine.veicoloId));
+  const rimorchio = rimorchi.find((r) => r.id === ordine.rimorchioId);
   const autista = personale.find((p) => p.id === ordine.autistaId);
   const dest = destinatari.find((d) => d.id === (ordine.destinatario && ordine.destinatario.rifId));
 
@@ -36,13 +59,9 @@ export function getWarnings(ordine, anagrafiche, today = new Date()) {
   if (veicolo && hasPericoloso && veicolo.categoriaAlbo !== '5') {
     add('critico', 'veicolo_categoria', 'Rifiuti pericolosi ma veicolo non in categoria Albo 5.');
   }
-  // Veicolo scadenze
-  if (veicolo && veicolo.scadenze) {
-    for (const [k, lbl] of [['revisione', 'Revisione'], ['assicurazione', 'Assicurazione'], ['adr', 'ADR']]) {
-      const g = days(veicolo.scadenze[k], refTrasp);
-      if (g !== null && g < 0) add('critico', 'veicolo_scadenza', `${lbl} del veicolo scaduta alla data del trasporto.`);
-    }
-  }
+  // Scadenze mezzi (trattore + rimorchio)
+  controllaMezzo(veicolo, 'trattore', refTrasp, add);
+  controllaMezzo(rimorchio, 'rimorchio', refTrasp, add);
   // Autista ADR
   if (adr && autista) {
     const lic = autista.patentinoADR;
