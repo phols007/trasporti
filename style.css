@@ -1,16 +1,47 @@
 :root {
-  --ink: #2b2b33; --muted: #8a8a95; --line: #ececf0; --bg: #ffffff;
-  --panel: #f6f6f8; --hover: #f0f0f3;
-  --accent: #1f9d57; --accent-bg: #dcf3e6; --accent-ink: #0f7a42;
-  --rosso: #c2362f; --rosso-bg: #fbe4e2;
-  --giallo: #b07d12; --giallo-bg: #fbf0d4;
-  --radius: 14px;
+  /* neutri tinti sull'hue del marchio (152): nessun bianco o nero puro */
+  --ink: oklch(0.300 0.010 152);
+  --ink-soft: oklch(0.430 0.012 152);
+  --muted: oklch(0.548 0.011 152);
+  --line: oklch(0.925 0.005 152);
+  --line-soft: oklch(0.955 0.004 152);
+  --bg: oklch(0.995 0.002 152);
+  --surface-nav: oklch(0.985 0.003 152);
+  --panel: oklch(0.972 0.005 152);
+  --hover: oklch(0.955 0.007 152);
+  /* accento e stati: ogni coppia testo/fondo verifica WCAG AA */
+  --accent: oklch(0.552 0.130 152);
+  --accent-ink: oklch(0.470 0.120 152);
+  --accent-bg: oklch(0.945 0.040 152);
+  --rosso: oklch(0.544 0.170 27);
+  --rosso-bg: oklch(0.940 0.028 27);
+  --giallo: oklch(0.540 0.100 80);
+  --giallo-bg: oklch(0.955 0.045 90);
+  /* raggio crescente con la dimensione dell'elemento */
+  --r-control: 10px;
+  --r-row: 14px;
+  --r-panel: 18px;
+  --radius: var(--r-row);
+  /* scala tipografica fissa */
+  --t-eyebrow: 0.6875rem;
+  --t-small: 0.8125rem;
+  --t-title: 1.125rem;
+  --t-page: 1.5rem;
+  /* motion: solo transform e opacity, ease-out-quint */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; display: flex; min-height: 100vh; font: 15px/1.5 system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
 
+/* focus visibile su ogni comando: in ufficio si compila da tastiera */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
 /* sidebar */
-#sidebar { width: 260px; flex: none; background: var(--bg); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 1rem 0.75rem; gap: 0.25rem; }
+#sidebar { width: 260px; flex: none; background: var(--surface-nav); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 1rem 0.75rem; gap: 0.25rem; }
 .brand { font-weight: 700; padding: 0.25rem 0.6rem 1rem; }
 .brand-logo { display: block; width: 100%; max-width: 120px; height: auto; margin: 0 auto; }
 #nav { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; overflow: auto; }
@@ -40,7 +71,43 @@ body { margin: 0; display: flex; min-height: 100vh; font: 15px/1.5 system-ui, -a
 .breadcrumb { color: var(--muted); font-size: 0.9rem; }
 .breadcrumb b { color: var(--ink); }
 .actions { margin-left: auto; display: flex; gap: 0.5rem; }
-main#view { padding: 1.5rem; }
+main#view { padding: 1.5rem; max-width: 72rem; width: 100%; }
+
+/* pulsante che apre la sidebar: visibile solo sotto la soglia mobile */
+#nav-toggle { display: none; flex: none; width: 40px; height: 40px; padding: 0; align-items: center; justify-content: center; }
+#nav-toggle .bars { display: block; width: 17px; height: 11px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; position: relative; }
+#nav-toggle .bars::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; margin-top: -0.75px; border-top: 1.5px solid currentColor; }
+#nav-scrim { display: none; }
+
+/* titolo di pagina: uno per schermata, ancora dell'orientamento */
+.page-title { font-size: var(--t-page); font-weight: 700; letter-spacing: -0.01em; margin: 0 0 1.25rem; }
+
+/* eyebrow: etichetta minuscola sopra un titolo o un valore */
+.eyebrow { font-size: var(--t-eyebrow); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* sezione: pannello con eyebrow, titolo, descrizione, contenuto */
+.section { background: var(--panel); border-radius: var(--r-panel); padding: 1.5rem 1.75rem; }
+.section + .section { margin-top: 1.25rem; }
+.section > .eyebrow { display: block; margin-bottom: 0.35rem; }
+.section-title { font-size: var(--t-title); font-weight: 650; margin: 0 0 0.4rem; }
+.section-desc { color: var(--muted); font-size: var(--t-small); max-width: 68ch; margin: 0 0 1.25rem; }
+.section-desc:last-child { margin-bottom: 0; }
+
+/* righe dati: lista inset in sola lettura, mai annidata */
+.rows { display: flex; flex-direction: column; gap: 0.5rem; }
+.row { display: flex; align-items: center; gap: 0.85rem; background: var(--bg); border: 1px solid var(--line-soft); border-radius: var(--r-row); padding: 0.85rem 1rem; }
+.row-icon { flex: none; width: 34px; height: 34px; border-radius: var(--r-control); background: var(--hover); color: var(--muted); display: grid; place-items: center; }
+.row-body { min-width: 0; flex: 1; }
+.row-label { display: block; font-size: var(--t-eyebrow); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.row-value { display: block; font-weight: 600; color: var(--ink-soft); overflow-wrap: anywhere; }
+.row-value:empty::after { content: "—"; color: var(--muted); font-weight: 400; }
+.row-action { flex: none; margin-left: auto; }
+
+/* banner: avviso che riguarda l'intera schermata */
+.banner { border-radius: var(--r-row); padding: 0.75rem 1rem; font-size: var(--t-small); border: 1px solid transparent; }
+.banner-ok { background: var(--accent-bg); color: var(--accent-ink); border-color: color-mix(in oklch, var(--accent) 25%, transparent); }
+.banner-warn { background: var(--giallo-bg); color: var(--giallo); border-color: color-mix(in oklch, var(--giallo) 25%, transparent); }
+.banner-err { background: var(--rosso-bg); color: var(--rosso); border-color: color-mix(in oklch, var(--rosso) 25%, transparent); }
 
 /* buttons */
 .btn { font: inherit; padding: 0.45rem 0.9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; }
@@ -57,12 +124,12 @@ main#view { padding: 1.5rem; }
 .segmented .seg-btn:hover { background: var(--hover); }
 .segmented .seg-btn.is-active { background: var(--accent); color: #fff; }
 
-/* panels + table */
-.panel { background: var(--panel); border-radius: var(--radius); padding: 1rem 1.25rem; }
-.section-head { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.75rem; }
+/* panels + table: la cornice respira, i dati restano compatti */
+.panel { background: var(--panel); border-radius: var(--r-panel); padding: 1.15rem 1.35rem; overflow-x: auto; }
+.section-head { display: flex; align-items: center; gap: 0.5rem; font-size: var(--t-eyebrow); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.75rem; }
 table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 0.5rem 0.6rem; }
-td { padding: 0.6rem; border-top: 1px solid var(--line); }
+th { text-align: left; font-size: var(--t-eyebrow); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 0.4rem 0.6rem 0.55rem; white-space: nowrap; }
+td { padding: 0.55rem 0.6rem; border-top: 1px solid var(--line); font-size: var(--t-small); }
 
 /* status pill */
 .pill { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 1em; font-size: 0.8rem; font-weight: 600; }
@@ -137,3 +204,55 @@ input:disabled { background: var(--panel); color: var(--muted); }
 .pill-rifiutato { background: var(--rosso-bg); color: var(--rosso); }
 .pill-accettata { background: var(--accent-bg); color: var(--accent-ink); }
 .pill-respinta { background: var(--rosso-bg); color: var(--rosso); }
+
+/* ==========================================================================
+   Mobile: sotto 860px si progetta per l'autista in cabina.
+   Sidebar a scomparsa, bersagli da 44px, tabelle che scorrono.
+   ========================================================================== */
+@media (max-width: 860px) {
+  body { display: block; }
+
+  #nav-toggle { display: inline-flex; }
+
+  #sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 40;
+    width: min(80vw, 300px);
+    transform: translateX(-100%);
+    transition: transform var(--dur) var(--ease);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  body.nav-aperta #sidebar { transform: translateX(0); box-shadow: 0 8px 40px rgb(0 0 0 / 0.18); }
+
+  #nav-scrim { display: block; position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / 0.4); opacity: 0; pointer-events: none; transition: opacity var(--dur) var(--ease); border: 0; }
+  body.nav-aperta #nav-scrim { opacity: 1; pointer-events: auto; }
+
+  .main { min-height: 100vh; }
+  .topbar { padding: 0.6rem 0.9rem; gap: 0.6rem; }
+  .breadcrumb { font-size: var(--t-small); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  main#view { padding: 1rem 0.9rem 3rem; }
+
+  /* bersagli toccabili: l'autista puo' avere i guanti */
+  .btn, .seg-btn { min-height: 44px; padding: 0.6rem 1rem; }
+  .btn-add { width: 44px; height: 44px; }
+  .nav-item { min-height: 44px; font-size: 0.95rem; }
+  .nav-children .nav-item { font-size: 0.9rem; padding-left: 2.6rem; }
+  form input[type="text"], form input[type="date"], form input[type="datetime-local"], form input[type="number"], form select { min-height: 44px; font-size: 1rem; }
+  .qta-field select { width: 5.5rem; }
+
+  /* la cornice si stringe, il contenuto resta leggibile */
+  .section { padding: 1.15rem 1rem; border-radius: var(--r-row); }
+  .panel { padding: 0.85rem 0.9rem; border-radius: var(--r-row); }
+  .page-title { font-size: 1.3rem; margin-bottom: 1rem; }
+  .summary { grid-template-columns: 1fr; gap: 0.75rem; }
+  .row { flex-wrap: wrap; }
+  .row-action { margin-left: 0; width: 100%; }
+  form { max-width: none; }
+  .form-actions { flex-wrap: wrap; }
+  .form-actions .btn { flex: 1 1 auto; }
+
+  /* ordini: su 375px tengono Numero, Cliente e Stato.
+     Categoria, Data e Righe restano nel dettaglio. */
+  .ord-table th:nth-child(2), .ord-table td:nth-child(2),
+  .ord-table th:nth-child(4), .ord-table td:nth-child(4),
+  .ord-table th:nth-child(5), .ord-table td:nth-child(5) { display: none; }
+}

@@ -445,6 +445,22 @@ function renderScadenzario() {
   view.append(head, bar, panel);
 }
 
+// sidebar a scomparsa sotto la soglia mobile
+const navToggle = document.getElementById('nav-toggle');
+const navScrim = document.getElementById('nav-scrim');
+
+function apriNav(aperta) {
+  document.body.classList.toggle('nav-aperta', aperta);
+  navToggle.setAttribute('aria-expanded', String(aperta));
+  navToggle.setAttribute('aria-label', aperta ? 'Chiudi il menu' : 'Apri il menu');
+}
+
+navToggle.addEventListener('click', () => apriNav(!document.body.classList.contains('nav-aperta')));
+navScrim.addEventListener('click', () => apriNav(false));
+// il nav viene ricostruito a ogni navigazione: delego sul contenitore
+nav.addEventListener('click', (ev) => { if (ev.target.closest('.nav-item:not(.nav-folder)')) apriNav(false); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') apriNav(false); });
+
 // append to js/app.js
 document.getElementById('btn-export').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(exportAll(), null, 2)], { type: 'application/json' });

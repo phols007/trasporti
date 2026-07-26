@@ -40,6 +40,7 @@ export function showList(filterAutistaId, categoria) {
   nuovoTra.addEventListener('click', () => showForm('trasporto', null));
   nuovoWrap.append(nuovoRif, nuovoTra);
   const table = document.createElement('table');
+  table.className = 'ord-table';
   table.innerHTML = '<thead><tr><th>Numero</th><th>Categoria</th><th>Cliente</th><th>Data</th><th>Righe</th><th>Stato</th>'
     + (autistaMode ? '<th>Prese</th>' : '') + '</tr></thead>';
   const tb = document.createElement('tbody');
