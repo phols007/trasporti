@@ -7,6 +7,7 @@ import { openPresa } from './presa-ui.js';
 import { openConsegna } from './consegna-ui.js';
 import { creaQta, formattaQta, scartoQta, formattaScarto } from './quantita.js';
 import { qtaField } from './qta-field.js';
+import { pageHead } from './ui.js';
 
 let currentUser = null;
 export function setCurrentUser(u) { currentUser = u; }
@@ -32,13 +33,11 @@ export function showList(filterAutistaId, categoria) {
   const autistaMode = !!filterAutistaId;
   const titolo = autistaMode ? 'I miei ordini' : 'Ordini di lavoro';
   crumb().innerHTML = `<b>${titolo}</b>`;
-  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = titolo;
-  const nuovoWrap = document.createElement('div'); nuovoWrap.className = 'form-actions';
   const nuovoRif = document.createElement('button'); nuovoRif.className = 'btn btn-primary'; nuovoRif.textContent = '+ Nuovo rifiuti';
   nuovoRif.addEventListener('click', () => showForm('rifiuti', null));
   const nuovoTra = document.createElement('button'); nuovoTra.className = 'btn'; nuovoTra.textContent = '+ Nuovo trasporto';
   nuovoTra.addEventListener('click', () => showForm('trasporto', null));
-  nuovoWrap.append(nuovoRif, nuovoTra);
+  const head = autistaMode ? pageHead(titolo) : pageHead(titolo, nuovoRif, nuovoTra);
   const table = document.createElement('table');
   table.className = 'ord-table';
   table.innerHTML = '<thead><tr><th>Numero</th><th>Categoria</th><th>Cliente</th><th>Data</th><th>Righe</th><th>Stato</th>'
@@ -57,7 +56,7 @@ export function showList(filterAutistaId, categoria) {
   }
   table.append(tb);
   const panel = document.createElement('div'); panel.className = 'panel'; panel.append(table);
-  const v = view(); v.innerHTML = ''; autistaMode ? v.append(head, panel) : v.append(head, nuovoWrap, panel);
+  const v = view(); v.innerHTML = ''; v.append(head, panel);
 }
 
 export function showDetail(id) {

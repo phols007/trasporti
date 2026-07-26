@@ -1,6 +1,7 @@
 // js/utenti-ui.js
 import { list, getById, save, remove } from './store.js';
 import { ROLES } from './auth.js';
+import { pageHead } from './ui.js';
 
 const view = () => document.getElementById('view');
 const crumb = () => document.getElementById('breadcrumb');
@@ -9,7 +10,7 @@ const esc = (s) => String(s ?? '');
 export function showUtenti() {
   crumb().innerHTML = 'Amministrazione / <b>Utenti</b>';
   const utenti = list('utenti');
-  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = 'Utenti';
+  const head = pageHead('Utenti');
   const nuovo = document.createElement('button'); nuovo.className = 'btn btn-primary'; nuovo.textContent = '+ Nuovo utente';
   nuovo.onclick = () => showForm(null);
   const table = document.createElement('table');

@@ -6,6 +6,7 @@ import { svg } from './icons.js';
 import * as ordiniUI from './ordini-ui.js';
 import { validate } from './validate.js';
 import * as loginUI from './login-ui.js';
+import { pageHead, dataRow } from './ui.js';
 import { seedAdminIfEmpty, SEZIONI_RUOLO, puoVedere } from './auth.js';
 import * as utentiUI from './utenti-ui.js';
 import { contaRiferimenti } from './riferimenti.js';
@@ -121,10 +122,9 @@ function renderList(entity) {
     tbody.append(tr);
   }
   table.append(tbody);
-  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = schema.label;
   const nuovo = btn('+', () => renderForm(entity, {})); nuovo.className = 'btn btn-primary btn-add';
   nuovo.title = `Nuovo ${schema.label}`; nuovo.setAttribute('aria-label', `Nuovo ${schema.label}`);
-  head.append(nuovo);
+  const head = pageHead(schema.label, nuovo);
   const panel = document.createElement('div'); panel.className = 'panel'; panel.append(table);
   view.innerHTML = '';
   view.append(head, panel);
@@ -150,9 +150,9 @@ function renderTipologie(categoria) {
     tr.append(td); tbody.append(tr);
   }
   table.append(tbody);
-  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = `Trasporti — ${label}`;
   const nuovo = btn('+', () => renderForm('tipologie', { categoria })); nuovo.className = 'btn btn-primary btn-add';
-  nuovo.title = 'Nuova tipologia'; head.append(nuovo);
+  nuovo.title = 'Nuova tipologia'; nuovo.setAttribute('aria-label', 'Nuova tipologia');
+  const head = pageHead(`Trasporti · ${label}`, nuovo);
   const panel = document.createElement('div'); panel.className = 'panel'; panel.append(table);
   view.innerHTML = '';
   view.append(head, panel);
@@ -309,31 +309,30 @@ function displayValue(f, value) {
 function renderDetail(entity, record) {
   const schema = SCHEMAS[entity];
   breadcrumb.innerHTML = `Anagrafiche / ${schema.label} / <b>${record.denominazione || ''}</b>`;
-  const titleRow = document.createElement('div'); titleRow.className = 'title-row';
-  titleRow.innerHTML = `<h2>${record.denominazione || schema.label}</h2>`;
-  const panel = document.createElement('div'); panel.className = 'panel';
-  for (const f of schema.fields) {
-    if (f.type === 'group') {
-      const fs = document.createElement('div');
-      fs.innerHTML = `<div class="section-head">${f.label}</div>`;
-      for (const sub of f.fields) {
-        const row = document.createElement('div');
-        row.innerHTML = `<span style="color:var(--muted)">${sub.label}:</span> ${displayValue(sub, (record[f.key] || {})[sub.key])}`;
-        fs.append(row);
-      }
-      panel.append(fs);
-    } else {
-      const row = document.createElement('div'); row.style.margin = '0.3rem 0';
-      row.innerHTML = `<span style="color:var(--muted)">${f.label}:</span> ${displayValue(f, record[f.key])}`;
-      panel.append(row);
-    }
-  }
-  const actions = document.createElement('div'); actions.className = 'form-actions';
   const edit = btn('Modifica', () => renderForm(entity, record)); edit.className = 'btn btn-primary';
   const del = btn('Elimina', () => { if (confirm('Eliminare?')) { remove(entity, record.id); selectEntity(entity); } });
-  actions.append(edit, del);
+  const head = pageHead(record.denominazione || schema.label, edit, del);
+
+  const sezioni = [];
+  const sciolti = schema.fields.filter((f) => f.type !== 'group');
+  if (sciolti.length) {
+    const sez = document.createElement('div'); sez.className = 'section';
+    const rows = document.createElement('div'); rows.className = 'rows';
+    for (const f of sciolti) rows.append(dataRow(f.label, displayValue(f, record[f.key])));
+    sez.append(rows);
+    sezioni.push(sez);
+  }
+  for (const f of schema.fields.filter((x) => x.type === 'group')) {
+    const sez = document.createElement('div'); sez.className = 'section';
+    const eyebrow = document.createElement('span'); eyebrow.className = 'eyebrow'; eyebrow.textContent = f.label;
+    const rows = document.createElement('div'); rows.className = 'rows';
+    for (const sub of f.fields) rows.append(dataRow(sub.label, displayValue(sub, (record[f.key] || {})[sub.key])));
+    sez.append(eyebrow, rows);
+    sezioni.push(sez);
+  }
+
   view.innerHTML = '';
-  view.append(titleRow, panel, actions);
+  view.append(head, ...sezioni);
 }
 
 
@@ -422,7 +421,7 @@ function renderScadenzario() {
     scadFilter === 'tutti' ? true :
     scadFilter === 'scaduti' ? r.stato === 'scaduto' :
     r.stato === 'in_scadenza');
-  const head = document.createElement('div'); head.className = 'section-head'; head.textContent = 'Scadenzario';
+  const head = pageHead('Scadenzario');
   const bar = document.createElement('div'); bar.className = 'segmented'; bar.setAttribute('role', 'tablist');
   for (const [key, txt] of [['tutti', 'Tutti'], ['scaduti', 'Scaduti'], ['in_scadenza', 'In scadenza']]) {
     const b = btn(txt, () => { scadFilter = key; renderScadenzario(); });
