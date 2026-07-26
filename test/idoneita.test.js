@@ -15,7 +15,10 @@ test('no warnings for a clean non-hazardous order', () => {
   const anagrafiche = {
     azienda: { albo: { scadenza: '2027-01-01' }, rentri: { stato: 'attivo' }, consulenteADR: { nominativo: 'X' } },
     trattori: [{ id: 't1', categoriaAlbo: '4', geoloc: false, scadenze: { revisione: '2027-01-01' } }],
-    personale: [{ id: 'p1', nominativo: 'A' }],
+    personale: [
+      { id: 'p1', nominativo: 'A' },
+      { id: 'p9', nominativo: 'RT', ruolo: 'responsabile tecnico', abilitazioneRT: { categorie: '4, 5', validita: '2028-01-01' } },
+    ],
     destinatari: [{ id: 'd1', autorizzazioni: '200301 R13' }],
   };
   assert.deepEqual(getWarnings(ordine, anagrafiche, today), []);
@@ -139,4 +142,43 @@ test('ordine senza rimorchio non produce avvisi sul rimorchio', () => {
   };
   const c = codes(getWarnings(ordine, anagrafiche, today));
   assert.equal(c.some((x) => x.startsWith('rimorchio')), false);
+});
+
+test('nessun responsabile tecnico abilitato è attenzione', () => {
+  const ordine = { dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20', righe: [{ codiceEER: '200301' }] };
+  const senzaRT = { azienda: {}, personale: [{ id: 'p1', nominativo: 'A', ruolo: 'autista' }] };
+  const r = getWarnings(ordine, senzaRT, today).find((x) => x.code === 'rt_mancante');
+  assert.ok(r, 'atteso un avviso rt_mancante');
+  assert.equal(r.level, 'attenzione');
+});
+
+test('responsabile tecnico con abilitazione scaduta non conta', () => {
+  const ordine = { dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20', righe: [{ codiceEER: '200301' }] };
+  const scaduta = {
+    azienda: {},
+    personale: [{ id: 'p9', ruolo: 'responsabile tecnico', abilitazioneRT: { validita: '2026-01-01' } }],
+  };
+  assert.ok(codes(getWarnings(ordine, scaduta, today)).includes('rt_mancante'));
+});
+
+test('responsabile tecnico abilitato non produce avvisi', () => {
+  const ordine = { dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20', righe: [{ codiceEER: '200301' }] };
+  const valido = {
+    azienda: {},
+    personale: [{ id: 'p9', ruolo: 'responsabile tecnico', abilitazioneRT: { validita: '2028-01-01' } }],
+  };
+  assert.equal(codes(getWarnings(ordine, valido, today)).includes('rt_mancante'), false);
+});
+
+test('autorizzazioni destinatario confrontate per codice esatto', () => {
+  const ordine = {
+    dataCreazione: '2026-06-17', dataOraTrasporto: '2026-06-20',
+    righe: [{ codiceEER: '150110' }], destinatario: { rifId: 'd1' },
+  };
+  // '1501100' contiene '150110' come sottostringa ma è un codice diverso
+  const falsoPositivo = { azienda: {}, destinatari: [{ id: 'd1', autorizzazioni: '1501100 R13' }] };
+  assert.ok(codes(getWarnings(ordine, falsoPositivo, today)).includes('destinatario_eer'));
+
+  const autorizzato = { azienda: {}, destinatari: [{ id: 'd1', autorizzazioni: '150110 R13, 200301 D15' }] };
+  assert.equal(codes(getWarnings(ordine, autorizzato, today)).includes('destinatario_eer'), false);
 });

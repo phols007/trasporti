@@ -74,10 +74,11 @@ export function getWarnings(ordine, anagrafiche, today = new Date()) {
     const g = days('2026-06-30', refTrasp);
     if (g !== null && g <= 0) add('attenzione', 'geoloc_cat5', 'Veicolo cat. 5 senza geolocalizzazione (obbligo dal 30/06/2026).');
   }
-  // Destinatario autorizzato all'EER (autorizzazioni è testo libero in #1)
+  // Destinatario autorizzato all'EER: confronto esatto sui codici a 6 cifre
   if (dest && dest.autorizzazioni) {
+    const codiciAutorizzati = new Set(String(dest.autorizzazioni).match(/\b\d{6}\b/g) || []);
     for (const r of righe) {
-      if (r.codiceEER && !String(dest.autorizzazioni).includes(r.codiceEER)) {
+      if (r.codiceEER && !codiciAutorizzati.has(String(r.codiceEER))) {
         add('attenzione', 'destinatario_eer', `Destinatario non autorizzato al codice EER ${r.codiceEER}.`);
         break;
       }
@@ -87,5 +88,10 @@ export function getWarnings(ordine, anagrafiche, today = new Date()) {
   if (hasPericoloso && !(azienda.consulenteADR && azienda.consulenteADR.nominativo)) {
     add('attenzione', 'consulente_adr', 'Rifiuti pericolosi ma nessun consulente ADR (DGSA) registrato.');
   }
+  // Responsabile tecnico: requisito aziendale, valutato alla data dell'ordine
+  const rtAbilitato = personale.some((p) => p.ruolo === 'responsabile tecnico'
+    && p.abilitazioneRT && p.abilitazioneRT.validita
+    && days(p.abilitazioneRT.validita, creazRef) >= 0);
+  if (!rtAbilitato) add('attenzione', 'rt_mancante', 'Nessun responsabile tecnico con abilitazione valida.');
   return W;
 }
