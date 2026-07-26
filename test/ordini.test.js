@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STATI, nextNumero, nextStato, prevStato, normalizzaOrdine, isADR, summary, applicaPresaInCarico, applicaConsegna } from '../js/ordini.js';
+import { STATI, nextNumero, nextStato, prevStato, normalizzaOrdine, isADR, summary, applicaPresaInCarico, applicaConsegna, puoPrendereInCarico, puoConsegnare } from '../js/ordini.js';
 
 test('nextNumero starts at OL-0001 and increments from max', () => {
   assert.equal(nextNumero([]), 'OL-0001');
@@ -71,7 +71,11 @@ test('normalizzaOrdine defaults categoria to rifiuti', () => {
 const nowC = new Date('2026-07-02T16:00:00');
 
 test('confirmed consegna advances to Concluso with a timeline event', () => {
-  const o = { stato: 'In trasporto', timeline: [{ stato: 'In trasporto', ts: 'x', operatore: 'A' }] };
+  const o = {
+    stato: 'In trasporto',
+    tappe: [{ righe: [], presaInCarico: { confermata: true } }],
+    timeline: [{ stato: 'In trasporto', ts: 'x', operatore: 'A' }],
+  };
   applicaConsegna(o, { confermata: true, compilataDa: 'Ufficio', firmaDestinatario: 'Bianchi' }, nowC);
   assert.equal(o.consegna.confermata, true);
   assert.equal(o.stato, 'Concluso');
@@ -81,20 +85,92 @@ test('confirmed consegna advances to Concluso with a timeline event', () => {
 });
 
 test('bozza consegna does not change state', () => {
-  const o = { stato: 'In trasporto', timeline: [] };
+  const o = { stato: 'In trasporto', tappe: [{ righe: [], presaInCarico: { confermata: true } }], timeline: [] };
   applicaConsegna(o, { confermata: false, compilataDa: 'X' }, nowC);
   assert.equal(o.stato, 'In trasporto');
   assert.equal(o.consegna.confermata, false);
 });
 
 test('consegna is idempotent once Concluso', () => {
-  const o = { stato: 'Concluso', timeline: [{ stato: 'Concluso', ts: 'x', operatore: 'A' }] };
+  const o = {
+    stato: 'Concluso',
+    tappe: [{ righe: [], presaInCarico: { confermata: true } }],
+    timeline: [{ stato: 'Concluso', ts: 'x', operatore: 'A' }],
+  };
   applicaConsegna(o, { confermata: true, compilataDa: 'X' }, nowC);
   assert.equal(o.timeline.length, 1);
 });
 
 test('consegna operatore falls back to compilataDa', () => {
-  const o = { stato: 'In trasporto', timeline: [] };
+  const o = { stato: 'In trasporto', tappe: [{ righe: [], presaInCarico: { confermata: true } }], timeline: [] };
   applicaConsegna(o, { confermata: true, compilataDa: 'Ufficio' }, nowC);
   assert.equal(o.timeline[0].operatore, 'Ufficio');
+});
+
+test('puoPrendereInCarico blocca gli ordini non ancora confermati', () => {
+  const bozza = puoPrendereInCarico({ stato: 'Bozza', tappe: [] });
+  assert.equal(bozza.ok, false);
+  assert.match(bozza.motivo, /confermato/i);
+  assert.equal(puoPrendereInCarico({ stato: 'Confermato', tappe: [] }).ok, true);
+  assert.equal(puoPrendereInCarico({ stato: 'In trasporto', tappe: [] }).ok, true);
+});
+
+test('applicaPresaInCarico non scrive nulla su un ordine in Bozza', () => {
+  const o = { stato: 'Bozza', tappe: [{ righe: [] }], timeline: [] };
+  applicaPresaInCarico(o, 0, { confermata: true, compilataDa: 'Mario' }, now2);
+  assert.equal(o.stato, 'Bozza');
+  assert.equal(o.tappe[0].presaInCarico, undefined);
+  assert.equal(o.timeline.length, 0);
+});
+
+test('applicaPresaInCarico da Confermato avanza senza saltare stati', () => {
+  const o = {
+    stato: 'Confermato',
+    tappe: [{ righe: [] }],
+    timeline: [{ stato: 'Bozza', ts: 'x', operatore: 'A' }, { stato: 'Confermato', ts: 'y', operatore: 'A' }],
+  };
+  applicaPresaInCarico(o, 0, { confermata: true, compilataDa: 'Mario' }, now2);
+  assert.equal(o.stato, 'In trasporto');
+  assert.deepEqual(o.timeline.map((t) => t.stato), ['Bozza', 'Confermato', 'In trasporto']);
+});
+
+test('puoConsegnare richiede il trasporto iniziato e almeno un ritiro', () => {
+  const nonPartito = puoConsegnare({ stato: 'Confermato', tappe: [{ presaInCarico: { confermata: true } }] });
+  assert.equal(nonPartito.ok, false);
+  assert.match(nonPartito.motivo, /non ancora iniziato/i);
+
+  const senzaRitiri = puoConsegnare({ stato: 'In trasporto', tappe: [{ righe: [] }, { righe: [] }] });
+  assert.equal(senzaRitiri.ok, false);
+  assert.match(senzaRitiri.motivo, /Nessuna merce ritirata/i);
+
+  const bozzaDiPresa = puoConsegnare({ stato: 'In trasporto', tappe: [{ presaInCarico: { confermata: false } }] });
+  assert.equal(bozzaDiPresa.ok, false);
+});
+
+test('puoConsegnare ammette la consegna parziale', () => {
+  const parziale = {
+    stato: 'In trasporto',
+    tappe: [{ presaInCarico: { confermata: true } }, { righe: [] }],
+  };
+  assert.equal(puoConsegnare(parziale).ok, true);
+});
+
+test('applicaConsegna non conclude un ordine senza ritiri', () => {
+  const o = { stato: 'In trasporto', tappe: [{ righe: [] }], timeline: [] };
+  applicaConsegna(o, { confermata: true, compilataDa: 'Mario' }, nowC);
+  assert.equal(o.stato, 'In trasporto');
+  assert.equal(o.consegna, undefined);
+  assert.equal(o.timeline.length, 0);
+});
+
+test('applicaConsegna normalizza un ordine in forma legacy', () => {
+  const o = {
+    stato: 'In trasporto',
+    righe: [{ codiceEER: '200301' }],
+    presaInCarico: { confermata: true },
+    timeline: [],
+  };
+  applicaConsegna(o, { confermata: true, compilataDa: 'Ufficio' }, nowC);
+  assert.equal(o.tappe.length, 1);
+  assert.equal(o.stato, 'Concluso');
 });

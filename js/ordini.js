@@ -40,8 +40,29 @@ export function isADR(ordine) {
   return ordine.tappe.some((t) => (t.righe || []).some((r) => r.pericoloso || (r.adr && (r.adr.un || r.adr.classe))));
 }
 
+export function puoPrendereInCarico(ordine) {
+  normalizzaOrdine(ordine);
+  if (STATI.indexOf(ordine.stato) < STATI.indexOf('Confermato')) {
+    return { ok: false, motivo: "Ordine in Bozza: va prima confermato dall'ufficio" };
+  }
+  return { ok: true, motivo: '' };
+}
+
+export function puoConsegnare(ordine) {
+  normalizzaOrdine(ordine);
+  if (STATI.indexOf(ordine.stato) < STATI.indexOf('In trasporto')) {
+    return { ok: false, motivo: 'Trasporto non ancora iniziato' };
+  }
+  const conRitiro = ordine.tappe.some((t) => t && t.presaInCarico && t.presaInCarico.confermata);
+  if (!conRitiro) {
+    return { ok: false, motivo: 'Nessuna merce ritirata: manca la presa in carico' };
+  }
+  return { ok: true, motivo: '' };
+}
+
 export function applicaPresaInCarico(ordine, tappaIndex, presa, now = new Date()) {
   normalizzaOrdine(ordine);
+  if (!puoPrendereInCarico(ordine).ok) return ordine;
   if (ordine.tappe[tappaIndex]) ordine.tappe[tappaIndex].presaInCarico = presa;
   if (presa && presa.confermata) {
     const cur = STATI.indexOf(ordine.stato);
@@ -57,6 +78,8 @@ export function applicaPresaInCarico(ordine, tappaIndex, presa, now = new Date()
 }
 
 export function applicaConsegna(ordine, consegna, now = new Date()) {
+  normalizzaOrdine(ordine);
+  if (!puoConsegnare(ordine).ok) return ordine;
   ordine.consegna = consegna;
   if (consegna && consegna.confermata) {
     const cur = STATI.indexOf(ordine.stato);
