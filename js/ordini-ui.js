@@ -236,7 +236,7 @@ export function showDetail(id) {
 }
 
 function changeStato(o, stato) {
-  const op = getSettings().operatore || '';
+  const op = (currentUser && (currentUser.nome || currentUser.username)) || getSettings().operatore || '';
   o.stato = stato;
   o.timeline = (o.timeline || []).concat({ stato, ts: new Date().toISOString(), operatore: op });
   save('ordini', o);
