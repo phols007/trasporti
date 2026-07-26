@@ -13,7 +13,7 @@ export function showLogin(onSuccess) {
   const ov = document.createElement('div');
   ov.id = 'login-overlay'; ov.className = 'login-overlay';
   ov.innerHTML = `<form class="login-box">
-    <h1>Trasporto Rifiuti</h1>
+    <img src="assets/logo.svg" alt="Trasporto Rifiuti" class="login-logo">
     <label><span>Utente</span><input name="u" autocomplete="username" autofocus></label>
     <label><span>Password</span><input name="p" type="password" autocomplete="current-password"></label>
     <div class="login-err" hidden></div>
