@@ -35,6 +35,15 @@ export function summary(ordine) {
   return { tappe: ordine.tappe.length, tipologie: righe.length, colli };
 }
 
+export function qtaRitirateFlat(ordine) {
+  normalizzaOrdine(ordine);
+  return ordine.tappe.flatMap((t) => {
+    const righe = t.righe || [];
+    const prese = (t.presaInCarico && t.presaInCarico.righe) || [];
+    return righe.map((_, i) => (prese[i] && prese[i].qta) || null);
+  });
+}
+
 export function isADR(ordine) {
   normalizzaOrdine(ordine);
   return ordine.tappe.some((t) => (t.righe || []).some((r) => r.pericoloso || (r.adr && (r.adr.un || r.adr.classe))));

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STATI, nextNumero, nextStato, prevStato, normalizzaOrdine, isADR, summary, applicaPresaInCarico, applicaConsegna, puoPrendereInCarico, puoConsegnare } from '../js/ordini.js';
+import { STATI, nextNumero, nextStato, prevStato, normalizzaOrdine, isADR, summary, applicaPresaInCarico, applicaConsegna, puoPrendereInCarico, puoConsegnare, qtaRitirateFlat } from '../js/ordini.js';
 
 test('nextNumero starts at OL-0001 and increments from max', () => {
   assert.equal(nextNumero([]), 'OL-0001');
@@ -161,6 +161,33 @@ test('applicaConsegna non conclude un ordine senza ritiri', () => {
   assert.equal(o.stato, 'In trasporto');
   assert.equal(o.consegna, undefined);
   assert.equal(o.timeline.length, 0);
+});
+
+test('qtaRitirateFlat allinea le quantità ritirate alle righe piatte', () => {
+  const o = {
+    tappe: [
+      {
+        righe: [{ codiceEER: '150110' }, { codiceEER: '200301' }],
+        presaInCarico: { confermata: true, righe: [{ qta: { valore: 205, unita: 'kg' } }, { qta: { valore: 50, unita: 'kg' } }] },
+      },
+      { righe: [{ codiceEER: '170405' }] },
+    ],
+  };
+  assert.deepEqual(qtaRitirateFlat(o), [
+    { valore: 205, unita: 'kg' },
+    { valore: 50, unita: 'kg' },
+    null,
+  ]);
+});
+
+test('qtaRitirateFlat da null quando la presa non ha la riga', () => {
+  const o = { tappe: [{ righe: [{ codiceEER: '150110' }, { codiceEER: '200301' }], presaInCarico: { righe: [{ qta: { valore: 205, unita: 'kg' } }] } }] };
+  assert.deepEqual(qtaRitirateFlat(o), [{ valore: 205, unita: 'kg' }, null]);
+});
+
+test('qtaRitirateFlat normalizza gli ordini legacy', () => {
+  const o = { righe: [{ codiceEER: '150110' }], presaInCarico: { righe: [{ qta: { valore: 99, unita: 'kg' } }] } };
+  assert.deepEqual(qtaRitirateFlat(o), [{ valore: 99, unita: 'kg' }]);
 });
 
 test('applicaConsegna normalizza un ordine in forma legacy', () => {
