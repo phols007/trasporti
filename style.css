@@ -78,6 +78,9 @@ form label { display: block; margin: 0.6rem 0; }
 form label span { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.2rem; }
 form input[type="text"], form input[type="date"], form input[type="datetime-local"], form select { width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
 .form-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.qta-field { display: flex; gap: 0.5rem; }
+.qta-field input { flex: 1; }
+.qta-field select { flex: none; width: 6rem; }
 
 /* eer autocomplete */
 .eer-results { border: 1px solid var(--line); border-radius: 10px; max-height: 12rem; overflow: auto; margin-top: 0.25rem; }
