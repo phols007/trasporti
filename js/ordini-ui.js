@@ -5,7 +5,7 @@ import { getWarnings } from './idoneita.js';
 import { search } from './eer.js';
 import { openPresa } from './presa-ui.js';
 import { openConsegna } from './consegna-ui.js';
-import { creaQta, formattaQta } from './quantita.js';
+import { creaQta, formattaQta, scartoQta, formattaScarto } from './quantita.js';
 import { qtaField } from './qta-field.js';
 
 let currentUser = null;
@@ -107,10 +107,18 @@ export function showDetail(id) {
         tb.append(tr);
       }
     } else {
-      tbl.innerHTML = '<thead><tr><th>EER</th><th>Descrizione</th><th>Pericoloso</th><th>Qtà</th><th>Colli</th></tr></thead>';
-      for (const r of (tappa.righe || [])) {
+      tbl.innerHTML = '<thead><tr><th>EER</th><th>Descrizione</th><th>Pericoloso</th><th>Qtà</th><th>Ritirata</th><th>Colli</th></tr></thead>';
+      const preseRighe = (tappa.presaInCarico && tappa.presaInCarico.righe) || [];
+      for (const [ri, r] of (tappa.righe || []).entries()) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${esc(r.codiceEER)}</td><td>${esc(r.descrizione)}</td><td>${r.pericoloso ? '<span class="pill pill-scaduto">sì</span>' : ''}</td><td>${esc(formattaQta(r.qta))}</td><td>${esc(r.colli)}</td>`;
+        const ritirata = (preseRighe[ri] && preseRighe[ri].qta) || null;
+        const s = scartoQta(r.qta, ritirata);
+        const testoScarto = formattaScarto(s);
+        const classeScarto = s && s.incompatibile ? ' incompatibile' : '';
+        const cellaRitirata = ritirata
+          ? `${esc(formattaQta(ritirata))}${testoScarto ? `<div class="qta-scarto${classeScarto}">${esc(testoScarto)}</div>` : ''}`
+          : '—';
+        tr.innerHTML = `<td>${esc(r.codiceEER)}</td><td>${esc(r.descrizione)}</td><td>${r.pericoloso ? '<span class="pill pill-scaduto">sì</span>' : ''}</td><td>${esc(formattaQta(r.qta))}</td><td>${cellaRitirata}</td><td>${esc(r.colli)}</td>`;
         tb.append(tr);
       }
     }
