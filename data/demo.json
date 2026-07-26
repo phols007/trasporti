@@ -97,7 +97,14 @@
           "cliente": { "rifId": "c3", "denominazione": "Supermercato Centro" }, "punto": "Piazza Mercato 3, Bergamo", "note": "",
           "righe": [
             { "source": "anagrafica", "rifiutoId": "r2", "codiceEER": "200301", "descrizione": "Rifiuti urbani non differenziati", "pericoloso": false, "statoFisico": "solido", "adr": {}, "qtaStimata": "300 kg", "colli": "6", "imballaggio": "cassoni" }
-          ]
+          ],
+          "presaInCarico": {
+            "compilataDa": "Luca Bianchi", "ruoloCompilatore": "autista",
+            "dataOraRitiro": "2026-05-22T07:10", "esito": "accettato", "motivoEsito": "",
+            "note": "Ritiro regolare.",
+            "righe": [ { "codiceEER": "200301", "qtaEffettiva": "295 kg" } ],
+            "confermata": true, "firmaAutista": "Luca Bianchi"
+          }
         }
       ],
       "consegna": {

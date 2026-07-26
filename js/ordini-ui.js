@@ -1,6 +1,6 @@
 // js/ordini-ui.js
 import { list, getById, save, remove, getAzienda, getSettings } from './store.js';
-import { STATI, summary, nextNumero, nextStato, prevStato, normalizzaOrdine } from './ordini.js';
+import { STATI, summary, nextNumero, nextStato, prevStato, normalizzaOrdine, puoPrendereInCarico, puoConsegnare } from './ordini.js';
 import { getWarnings } from './idoneita.js';
 import { search } from './eer.js';
 import { openPresa } from './presa-ui.js';
@@ -119,8 +119,16 @@ export function showDetail(id) {
       ? `Presa: <span class="pill pill-${esc(presa.esito)}">${esc(presa.esito)}</span>${presa.confermata ? ' · confermata' : ' · bozza'} (${esc(presa.compilataDa)})`
       : 'Presa: non compilata';
     const pbtn = document.createElement('button'); pbtn.className = 'btn'; pbtn.textContent = 'Presa in carico';
+    const esitoPresa = puoPrendereInCarico(o);
+    pbtn.disabled = !esitoPresa.ok;
     pbtn.onclick = () => openPresa(o, ti, currentUser, () => showDetail(o.id));
     panel.append(pr, pbtn);
+    if (!esitoPresa.ok) {
+      const motivo = document.createElement('span');
+      motivo.className = 'action-motivo';
+      motivo.textContent = esitoPresa.motivo;
+      panel.append(motivo);
+    }
     box.append(h, panel); tappeWrap.append(box);
   });
 
@@ -189,10 +197,16 @@ export function showDetail(id) {
   const del = document.createElement('button'); del.className = 'btn'; del.textContent = 'Elimina';
   del.addEventListener('click', () => { if (confirm('Eliminare ordine?')) { remove('ordini', o.id); showList(null); } });
   actions.append(edit, del);
-  if (STATI.indexOf(o.stato) >= STATI.indexOf('In trasporto')) {
-    const cbtn = document.createElement('button'); cbtn.className = 'btn'; cbtn.textContent = 'Consegna a destino';
-    cbtn.addEventListener('click', () => openConsegna(o, currentUser, () => showDetail(o.id)));
-    actions.append(cbtn);
+  const esitoConsegna = puoConsegnare(o);
+  const cbtn = document.createElement('button'); cbtn.className = 'btn'; cbtn.textContent = 'Consegna a destino';
+  cbtn.disabled = !esitoConsegna.ok;
+  cbtn.addEventListener('click', () => openConsegna(o, currentUser, () => showDetail(o.id)));
+  actions.append(cbtn);
+  if (!esitoConsegna.ok) {
+    const motivo = document.createElement('span');
+    motivo.className = 'action-motivo';
+    motivo.textContent = esitoConsegna.motivo;
+    actions.append(motivo);
   }
   sp.append(actions);
 
