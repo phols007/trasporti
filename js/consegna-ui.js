@@ -1,6 +1,8 @@
 // js/consegna-ui.js
 import { save } from './store.js';
 import { applicaConsegna, normalizzaOrdine } from './ordini.js';
+import { formattaQta, creaQta } from './quantita.js';
+import { qtaField } from './qta-field.js';
 
 const view = () => document.getElementById('view');
 const crumb = () => document.getElementById('breadcrumb');
@@ -19,7 +21,10 @@ export function openConsegna(ordine, utente, onDone) {
     dataOraConsegna: prev.dataOraConsegna || new Date().toISOString().slice(0, 16),
     esito: prev.esito || 'accettata', motivoEsito: prev.motivoEsito || '',
     note: prev.note || '',
-    righe: righeFlat.map((r, i) => ({ rif: r.codiceEER || r.descrizione, qtaAccettata: (prev.righe && prev.righe[i] && prev.righe[i].qtaAccettata) || '' })),
+    righe: righeFlat.map((r, i) => ({
+      rif: r.codiceEER || r.descrizione,
+      qta: (prev.righe && prev.righe[i] && prev.righe[i].qta) || creaQta(null, ''),
+    })),
     confermata: false, firmaDestinatario: prev.firmaDestinatario || '',
   };
 
@@ -47,11 +52,8 @@ export function openConsegna(ordine, utente, onDone) {
 
   const righeBox = document.createElement('fieldset'); righeBox.innerHTML = '<legend>Quantità accettate a destino</legend>';
   righeFlat.forEach((r, i) => {
-    const row = document.createElement('label');
-    row.innerHTML = `<span>${esc(r.codiceEER || r.descrizione)} (ritirata: ${esc(r.qtaStimata || r.peso || '')})</span>`;
-    const inp = document.createElement('input'); inp.type = 'text'; inp.value = c.righe[i].qtaAccettata; inp.placeholder = 'qtà accettata';
-    inp.addEventListener('input', () => { c.righe[i].qtaAccettata = inp.value; });
-    row.append(inp); righeBox.append(row);
+    const etichetta = `${esc(r.codiceEER || r.descrizione)} (ritirata: ${esc(formattaQta(r.qta))})`;
+    righeBox.append(qtaField(etichetta, c.righe[i].qta, (q) => { c.righe[i].qta = q; }));
   });
 
   const note = field('Note consegna', c.note, 'text', (x) => { c.note = x; });
